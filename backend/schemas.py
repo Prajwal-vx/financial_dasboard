@@ -45,6 +45,23 @@ class EmailInput(BaseModel):
         return value.strip().lower() if isinstance(value, str) else value
 
 
+class ContactInput(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    email: EmailStr
+    subject: Literal["general", "support", "feedback", "bug", "feature", "security", "other"]
+    message: str = Field(min_length=10, max_length=5000)
+
+    @field_validator("name", "message", mode="before")
+    @classmethod
+    def trim_contact_text(cls, value: str) -> str:
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        return value.strip().lower() if isinstance(value, str) else value
+
+
 class PasswordResetInput(BaseModel):
     token: str = Field(min_length=20, max_length=256)
     password: str = Field(min_length=12, max_length=128)
@@ -182,7 +199,6 @@ class UserOutput(BaseModel):
 
 class AuthResponse(BaseModel):
     user: UserOutput
-    verification_url: str | None = None
 
 
 class AuthSessionOutput(BaseModel):

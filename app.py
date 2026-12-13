@@ -1,4 +1,4 @@
-"""Vercel entry point for the FinSight FastAPI application."""
+"""ASGI entry point for hosting platforms that import ``app:app``."""
 
 from backend.main import app
 

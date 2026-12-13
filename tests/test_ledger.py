@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+import pytest
 
 from backend.db import Base, get_db
 import backend.main as market_module
@@ -31,16 +32,35 @@ app.dependency_overrides[get_db] = override_get_db
 client = TestClient(app)
 
 
+@pytest.fixture(autouse=True)
+def clear_test_client_cookies():
+    client.cookies.clear()
+    yield
+    client.cookies.clear()
+
+
+def session_headers(response):
+    cookie_name = market_module.SESSION_COOKIE_NAME
+    cookie_value = response.cookies.get(cookie_name)
+    assert cookie_value
+    # TestClient uses HTTP while the production cookie is Secure, so send it
+    # explicitly to exercise the cookie-only authentication path.
+    return {"Cookie": f"{cookie_name}={cookie_value}"}
+
+
+def login(email="test@example.com", password="a-secure-test-password"):
+    auth_rate_limiter.clear()
+    response = client.post("/api/auth/login", json={"email": email, "password": password})
+    assert response.status_code == 200
+    return session_headers(response)
+
+
 def register(email="test@example.com"):
-    auth_rate_limiter.clear()  # Clear rate limiter before registration
+    auth_rate_limiter.clear()
     response = client.post("/api/auth/register", json={"name": "Test", "email": email, "password": "a-secure-test-password", "currency": "NPR"})
     assert response.status_code == 201
-    # SECURITY: Registration no longer returns a token - user must login explicitly
-    # Now we need to login after registration
-    auth_rate_limiter.clear()  # Clear rate limiter before login
-    login_response = client.post("/api/auth/login", json={"email": email, "password": "a-secure-test-password"})
-    assert login_response.status_code == 200
-    return {"Authorization": f"Bearer {login_response.json()['access_token']}"}
+    assert "access_token" not in response.json()
+    return login(email)
 
 
 def test_account_balances_follow_ledger_and_transfer_is_neutral():
@@ -134,7 +154,7 @@ def test_summary_uses_workspace_timezone_at_month_boundary(monkeypatch):
 
 def test_auth_endpoints_reject_excessive_requests():
     auth_rate_limiter.clear()
-    for _ in range(10):
+    for _ in range(5):
         response = client.post("/api/auth/login", json={"email": "missing@example.com", "password": "not-the-password"})
         assert response.status_code == 401
     response = client.post("/api/auth/login", json={"email": "missing@example.com", "password": "not-the-password"})
@@ -204,7 +224,7 @@ def test_auth_inputs_are_trimmed_and_normalized():
     assert login.json()["user"]["email"] == "jane@example.com"
 
 
-def test_auth_uses_secure_http_only_session_cookie():
+def test_auth_cookie_is_usable_in_local_http_development():
     # SECURITY: Registration no longer sets cookie - must login explicitly
     client.post("/api/auth/register", json={
         "name": "Cookie User",
@@ -223,11 +243,29 @@ def test_auth_uses_secure_http_only_session_cookie():
     assert "httponly" in lowered_cookie
     assert "samesite=lax" in lowered_cookie
     assert "fin_sight_session=" in lowered_cookie
+    assert "secure" not in lowered_cookie
 
-    client.cookies.set("fin_sight_session", response.json()["access_token"])
-    cookie_response = client.get("/api/auth/me")
+    headers = session_headers(response)
+    cookie_response = client.get("/api/auth/me", headers=headers)
     assert cookie_response.status_code == 200
     assert cookie_response.json()["email"] == "cookie@example.com"
+
+
+def test_auth_cookie_is_secure_in_production(monkeypatch):
+    auth_rate_limiter.clear()
+    client.cookies.clear()
+    monkeypatch.setattr(market_module, "production", True)
+    client.post("/api/auth/register", json={
+        "name": "Production Cookie",
+        "email": "production-cookie@example.com",
+        "password": "a-secure-test-password",
+    })
+    response = client.post("/api/auth/login", json={
+        "email": "production-cookie@example.com",
+        "password": "a-secure-test-password",
+    })
+    assert response.status_code == 200
+    assert "; secure" in response.headers["set-cookie"].lower()
 
 
 def test_login_cookie_uses_configured_name_and_positive_session_ttl(monkeypatch):
@@ -253,13 +291,16 @@ def test_login_cookie_uses_configured_name_and_positive_session_ttl(monkeypatch)
     set_cookie = response.headers["set-cookie"].lower()
     assert f"{cookie_name}=" in set_cookie
     assert "max-age=43200" in set_cookie
-    assert client.get("/api/auth/me").status_code == 200
+    cookie_value = response.cookies.get(cookie_name)
+    assert cookie_value
+    headers = {"Cookie": f"{cookie_name}={cookie_value}"}
+    assert client.get("/api/auth/me", headers=headers).status_code == 200
 
-    token = response.json()["access_token"]
-    logout = client.post("/api/auth/logout")
+    logout = client.post("/api/auth/logout", headers=headers)
     assert logout.status_code == 204
     assert f"{cookie_name}=" in logout.headers["set-cookie"].lower()
-    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"}).status_code == 401
+    assert client.get("/api/auth/me", headers=headers).status_code == 401
+    assert client.get("/api/auth/me", headers={"Authorization": "Bearer ignored-token"}).status_code == 401
 
 
 def test_session_status_reports_auth_state_without_raising_errors():
@@ -274,8 +315,8 @@ def test_session_status_reports_auth_state_without_raising_errors():
         "password": "a-secure-test-password",
     })
     assert login_response.status_code == 200
-    client.cookies.set("fin_sight_session", login_response.cookies.get("fin_sight_session"))
-    authed_response = client.get("/api/auth/session")
+    login_headers = session_headers(login_response)
+    authed_response = client.get("/api/auth/session", headers=login_headers)
     assert authed_response.status_code == 200
     assert authed_response.json()["authenticated"] is True
     assert authed_response.json()["user"]["email"] == "session-status@example.com"

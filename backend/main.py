@@ -18,14 +18,14 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from backend.db import Base, engine, get_db
 from backend.ledger import account_balance, create_transaction, get_account_balances
-from backend.models import Account, AuditLog, Category, EmailVerificationToken, PasswordResetToken, SessionToken, Transaction, User
+from backend.models import Account, AuditLog, Category, PasswordResetToken, SessionToken, Transaction, User
 from backend.schemas import (
     AccountBalanceSummary,
     AccountInput,
@@ -34,6 +34,7 @@ from backend.schemas import (
     AuthSessionOutput,
     CategoryInput,
     CategoryOutput,
+    ContactInput,
     EmailInput,
     LoginInput,
     RegisterInput,
@@ -58,17 +59,6 @@ from backend.security import (
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
-    # Lightweight migration for existing SQLite deployments; new schemas are created above.
-    if engine.dialect.name == "sqlite":
-        with engine.begin() as connection:
-            columns = {row[1] for row in connection.exec_driver_sql("PRAGMA table_info(users)")}
-            if "email_verified_at" not in columns:
-                connection.exec_driver_sql("ALTER TABLE users ADD COLUMN email_verified_at DATETIME")
-    elif engine.dialect.name == "postgresql":
-        with engine.begin() as connection:
-            connection.exec_driver_sql(
-                "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMP WITH TIME ZONE"
-            )
     yield
 
 
@@ -138,7 +128,7 @@ class RequestBodySizeLimitMiddleware:
         async def replay_body():
             nonlocal body_sent
             if body_sent:
-                return {"type": "http.disconnect"}
+                return await receive()
             body_sent = True
             return {"type": "http.request", "body": body, "more_body": False}
 
@@ -146,7 +136,7 @@ class RequestBodySizeLimitMiddleware:
 
 
 app.add_middleware(RequestBodySizeLimitMiddleware)
-WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
+FRONTEND_ROOT = Path(__file__).resolve().parent.parent / "frontend"
 
 
 class AuthRateLimiter:
@@ -298,7 +288,45 @@ def _send_email(email: str, subject: str, body: str) -> None:
     message["From"] = os.getenv("SMTP_FROM", "no-reply@localhost")
     message["To"] = email
     message.set_content(body)
-    port = int(os.getenv("SMTP_PORT", "587"))
+    try:
+        port = int(os.getenv("SMTP_PORT", "587"))
+    except ValueError as error:
+        raise HTTPException(status_code=503, detail="Email delivery is temporarily unavailable.") from error
+    with smtplib.SMTP(host, port, timeout=10) as smtp:
+        if os.getenv("SMTP_STARTTLS", "true").lower() == "true":
+            smtp.starttls()
+        username, password = os.getenv("SMTP_USERNAME"), os.getenv("SMTP_PASSWORD")
+        if username and password:
+            smtp.login(username, password)
+        smtp.send_message(message)
+
+
+def _send_contact_email(payload: ContactInput) -> None:
+    host = os.getenv("SMTP_HOST")
+    recipient = os.getenv("CONTACT_TO")
+    if not host or not recipient:
+        raise HTTPException(status_code=503, detail="Contact messages are not configured yet.")
+
+    subjects = {
+        "general": "General inquiry",
+        "support": "Technical support",
+        "feedback": "Feedback",
+        "bug": "Bug report",
+        "feature": "Feature request",
+        "security": "Security concern",
+        "other": "Other",
+    }
+    message = EmailMessage()
+    message["Subject"] = f"FinSight contact: {subjects[payload.subject]}"
+    message["From"] = os.getenv("SMTP_FROM", "no-reply@localhost")
+    message["To"] = recipient
+    message["Reply-To"] = str(payload.email)
+    message.set_content(f"Name: {payload.name}\nEmail: {payload.email}\n\n{payload.message}")
+
+    try:
+        port = int(os.getenv("SMTP_PORT", "587"))
+    except ValueError as error:
+        raise HTTPException(status_code=503, detail="Contact delivery is temporarily unavailable.") from error
     with smtplib.SMTP(host, port, timeout=10) as smtp:
         if os.getenv("SMTP_STARTTLS", "true").lower() == "true":
             smtp.starttls()
@@ -320,8 +348,9 @@ def _password_is_compromised(password: str) -> bool:
 @app.middleware("http")
 async def apply_security_controls(request: Request, call_next):
     if request.method == "POST" and request.url.path in {
-        "/api/auth/login", "/api/auth/register", "/api/auth/resend-verification",
+        "/api/auth/login", "/api/auth/register",
         "/api/auth/password-reset/request", "/api/auth/password-reset/confirm",
+        "/api/contact",
     }:
         client_ip = request.client.host if request.client else "unknown"
         try:
@@ -329,11 +358,12 @@ async def apply_security_controls(request: Request, call_next):
             email = str(payload.get("email", "")).strip().lower()[:254]
         except Exception:
             email = ""
-        retry_after = auth_rate_limiter.retry_after(f"{client_ip}:{email}")
+        rate_key = f"{client_ip}:contact" if request.url.path == "/api/contact" else f"{client_ip}:{email}"
+        retry_after = auth_rate_limiter.retry_after(rate_key)
         if retry_after is not None:
             response = JSONResponse(
                 status_code=429,
-                content={"detail": "Too many authentication attempts. Try again later."},
+                content={"detail": "Too many requests. Try again later."},
                 headers={"Retry-After": str(retry_after)},
             )
         else:
@@ -363,7 +393,7 @@ async def apply_security_controls(request: Request, call_next):
 
 @app.get("/", include_in_schema=False)
 def index():
-    return FileResponse(WORKSPACE_ROOT / "login.html")
+    return FileResponse(FRONTEND_ROOT / "login.html")
 
 
 @app.get("/login", include_in_schema=False)
@@ -372,10 +402,10 @@ def login_page(request: Request, db: Session = Depends(get_db)):
     try:
         user = resolve_current_user(request=request, db=db)
         if user:
-            return FileResponse(WORKSPACE_ROOT / "index.html")
+            return FileResponse(FRONTEND_ROOT / "index.html")
     except HTTPException:
         pass
-    return FileResponse(WORKSPACE_ROOT / "login.html")
+    return FileResponse(FRONTEND_ROOT / "login.html")
 
 
 @app.get("/dashboard", include_in_schema=False)
@@ -384,85 +414,65 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
     try:
         user = resolve_current_user(request=request, db=db)
         if user:
-            return FileResponse(WORKSPACE_ROOT / "index.html")
+            return FileResponse(FRONTEND_ROOT / "index.html")
     except HTTPException:
         pass
     # Not authenticated - redirect to login
-    return FileResponse(WORKSPACE_ROOT / "login.html")
-
-
-@app.get("/verify-email.html", include_in_schema=False)
-def verification_success_page():
-    return FileResponse(WORKSPACE_ROOT / "verify-email.html")
+    return FileResponse(FRONTEND_ROOT / "login.html")
 
 
 @app.get("/reset-password", include_in_schema=False)
 def reset_password_page():
-    return FileResponse(WORKSPACE_ROOT / "reset-password.html")
+    return FileResponse(FRONTEND_ROOT / "reset-password.html")
 
 
 @app.get("/reset-password.js", include_in_schema=False)
 def reset_password_script():
-    return FileResponse(WORKSPACE_ROOT / "reset-password.js", media_type="text/javascript")
+    return FileResponse(FRONTEND_ROOT / "reset-password.js", media_type="text/javascript")
 
 
 @app.get("/styles.css", include_in_schema=False)
 def styles():
-    return FileResponse(WORKSPACE_ROOT / "styles.css", media_type="text/css")
+    return FileResponse(FRONTEND_ROOT / "styles.css", media_type="text/css")
 
 
 @app.get("/robots.txt", include_in_schema=False)
 def robots():
-    return FileResponse(WORKSPACE_ROOT / "robots.txt", media_type="text/plain")
-
-
-@app.get("/sitemap.xml", include_in_schema=False)
-def sitemap():
-    return FileResponse(WORKSPACE_ROOT / "sitemap.xml", media_type="application/xml")
+    return FileResponse(FRONTEND_ROOT / "robots.txt", media_type="text/plain")
 
 
 @app.get("/privacy", include_in_schema=False)
 def privacy_page():
-    return FileResponse(WORKSPACE_ROOT / "privacy.html")
+    return FileResponse(FRONTEND_ROOT / "privacy.html")
 
 
 @app.get("/terms", include_in_schema=False)
 def terms_page():
-    return FileResponse(WORKSPACE_ROOT / "terms.html")
+    return FileResponse(FRONTEND_ROOT / "terms.html")
 
 
 @app.get("/contact", include_in_schema=False)
 def contact_page():
-    return FileResponse(WORKSPACE_ROOT / "contact.html")
+    return FileResponse(FRONTEND_ROOT / "contact.html")
 
 
 @app.get("/faq", include_in_schema=False)
 def faq_page():
-    return FileResponse(WORKSPACE_ROOT / "faq.html")
+    return FileResponse(FRONTEND_ROOT / "faq.html")
 
 
-# Organization Schema endpoint
-@app.get("/schema.json", include_in_schema=False)
-def organization_schema():
-    schema = {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "FinSight",
-        "url": "https://finsight.example.com",
-        "logo": "https://finsight.example.com/logo.svg",
-        "description": "Personal financial dashboard for tracking accounts, transactions, and investments",
-        "contactPoint": {
-            "@type": "ContactPoint",
-            "contactType": "customer service",
-            "url": "https://finsight.example.com/contact"
-        }
-    }
-    return JSONResponse(content=schema)
+@app.post("/api/contact")
+def submit_contact(payload: ContactInput):
+    try:
+        _send_contact_email(payload)
+    except (OSError, smtplib.SMTPException) as error:
+        raise HTTPException(status_code=503, detail="Your message could not be sent. Please try again later.") from error
+    return {"detail": "Your message has been sent. Thank you for getting in touch."}
 
 
 @app.get("/404.html", include_in_schema=False)
 def custom_404():
-    return FileResponse(WORKSPACE_ROOT / "404.html", status_code=404)
+    return FileResponse(FRONTEND_ROOT / "404.html", status_code=404)
 
 
 # 301 Redirect handler for old routes
@@ -474,22 +484,27 @@ def redirect_index():
 # Catch-all 404 handler
 @app.exception_handler(404)
 async def custom_404_handler(request: Request, exc):
-    return FileResponse(WORKSPACE_ROOT / "404.html", status_code=404)
+    return FileResponse(FRONTEND_ROOT / "404.html", status_code=404)
 
 
 @app.get("/logo.svg", include_in_schema=False)
 def logo():
-    return FileResponse(WORKSPACE_ROOT / "logo.svg", media_type="image/svg+xml")
+    return FileResponse(FRONTEND_ROOT / "logo.svg", media_type="image/svg+xml")
 
 
 @app.get("/app.js", include_in_schema=False)
 def frontend_script():
-    return FileResponse(WORKSPACE_ROOT / "app.js", media_type="text/javascript")
+    return FileResponse(FRONTEND_ROOT / "app.js", media_type="text/javascript")
 
 
 @app.get("/login.js", include_in_schema=False)
 def login_script():
-    return FileResponse(WORKSPACE_ROOT / "login.js", media_type="text/javascript")
+    return FileResponse(FRONTEND_ROOT / "login.js", media_type="text/javascript")
+
+
+@app.get("/contact.js", include_in_schema=False)
+def contact_script():
+    return FileResponse(FRONTEND_ROOT / "contact.js", media_type="text/javascript")
 
 
 @app.get("/api/health")
@@ -524,7 +539,6 @@ def register(payload: RegisterInput, db: Session = Depends(get_db)):
         email=payload.email.strip().lower(),
         password_hash=hash_password(payload.password),
         currency=payload.currency.upper(),
-        email_verified_at=None,
     )
     db.add(user)
     try:
@@ -552,13 +566,6 @@ def register(payload: RegisterInput, db: Session = Depends(get_db)):
     return response
 
 
-@app.post("/api/auth/resend-verification")
-def resend_verification():
-    # Retained as a compatibility endpoint for older clients. Sign-up no longer
-    # requires email verification, and this endpoint never sends email.
-    return {"detail": "Email verification is not required."}
-
-
 @app.post("/api/auth/password-reset/request")
 def request_password_reset(payload: EmailInput, request: Request, db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(User.email == payload.email.strip().lower()))
@@ -572,7 +579,7 @@ def request_password_reset(payload: EmailInput, request: Request, db: Session = 
         ))
         db.commit()
         base_url = os.getenv("APP_BASE_URL", str(request.base_url).rstrip("/"))
-        reset_url = f"{base_url}/reset-password?token={token}"
+        reset_url = f"{base_url}/reset-password#token={token}"
         try:
             _send_email(user.email, "Reset your FinSight password", f"Reset your FinSight password: {reset_url}")
         except (OSError, smtplib.SMTPException):
@@ -609,27 +616,6 @@ def confirm_password_reset(payload: PasswordResetInput, db: Session = Depends(ge
     return {"detail": "Password updated. Sign in with your new password."}
 
 
-@app.get("/verify-email", include_in_schema=False)
-def verify_email(token: str, db: Session = Depends(get_db)):
-    token_hash = hashlib.sha256(token.encode()).hexdigest()
-    verification = db.scalar(select(EmailVerificationToken).where(EmailVerificationToken.token_hash == token_hash))
-    now = datetime.now(timezone.utc)
-    if verification is None:
-        return HTMLResponse("<h1>Verification link is invalid.</h1><a href='/login'>Return to sign in</a>", status_code=400)
-    expires_at = verification.expires_at.replace(tzinfo=timezone.utc) if verification.expires_at.tzinfo is None else verification.expires_at
-    if expires_at <= now:
-        db.delete(verification)
-        db.commit()
-        return HTMLResponse("<h1>Verification link expired.</h1><a href='/login'>Return to sign in</a>", status_code=410)
-    user = db.get(User, verification.user_id)
-    if user is None:
-        raise HTTPException(status_code=400, detail="Verification link is invalid.")
-    user.email_verified_at = now
-    db.execute(delete(EmailVerificationToken).where(EmailVerificationToken.user_id == user.id))
-    db.commit()
-    return FileResponse(WORKSPACE_ROOT / "verify-email.html")
-
-
 @app.get("/api/auth/login", include_in_schema=False)
 def login_get():
     raise HTTPException(status_code=405, detail="Use POST to sign in")
@@ -653,7 +639,8 @@ def login(payload: LoginInput, db: Session = Depends(get_db)):
         value=token,
         httponly=True,
         samesite="lax",
-        secure=True,
+        # Local development runs over plain HTTP; production must use HTTPS.
+        secure=production,
         path="/",
         max_age=session_ttl_hours() * 3600,
     )
@@ -669,7 +656,7 @@ def logout(
     raw_token = request.cookies.get(SESSION_COOKIE_NAME)
     if raw_token is None:
         response = Response(status_code=204)
-        response.delete_cookie(key=SESSION_COOKIE_NAME, path="/", samesite="lax", secure=True)
+        response.delete_cookie(key=SESSION_COOKIE_NAME, path="/", samesite="lax", secure=production)
         return response
     token_hash = hashlib.sha256(raw_token.encode()).hexdigest()
     session = db.scalar(select(SessionToken).where(SessionToken.user_id == user.id, SessionToken.token_hash == token_hash))
@@ -677,7 +664,7 @@ def logout(
         db.delete(session)
         db.commit()
     response = Response(status_code=204)
-    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/", samesite="lax", secure=True)
+    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/", samesite="lax", secure=production)
     return response
 
 

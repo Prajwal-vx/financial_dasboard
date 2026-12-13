@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy Policy - FinSight</title>
   <meta name="description" content="Learn how FinSight protects your data. Our privacy policy covers data collection, storage, security measures, and your rights as a user.">
-  <link rel="canonical" href="https://finsight.example.com/privacy">
   <meta property="og:title" content="Privacy Policy - FinSight">
   <meta property="og:description" content="Learn how FinSight protects your financial data with enterprise-grade security and privacy controls.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://finsight.example.com/privacy">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -129,7 +127,7 @@
       </ol>
     </nav>
     <h1>Privacy Policy</h1>
-    <p class="last-updated">Last updated: October 24, 2026</p>
+    <p class="last-updated">Last updated: December 13, 2026</p>
 
     <h2>1. Introduction</h2>
     <p>FinSight ("we", "our", or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, and safeguard your personal information when you use our financial dashboard service.</p>
@@ -138,7 +136,7 @@
     <h3>2.1 Account Information</h3>
     <ul>
       <li><span class="highlight">Name:</span> Your display name for account identification</li>
-      <li><span class="highlight">Email:</span> Used for account verification and communication</li>
+      <li><span class="highlight">Email:</span> Used to sign in and, when configured, receive account recovery or contact replies</li>
       <li><span class="highlight">Password Hash:</span> Securely hashed using industry-standard algorithms</li>
     </ul>
 
@@ -147,14 +145,13 @@
       <li><span class="highlight">Account Balances:</span> Your account balances and transaction history</li>
       <li><span class="highlight">Transactions:</span> Records of your financial transactions</li>
       <li><span class="highlight">Categories:</span> Your expense and income categories</li>
-      <li><span class="highlight">Goals:</span> Your financial goals and targets</li>
+      <li><span class="highlight">Goals and budgets:</span> Optional targets stored in this browser, not in the account database</li>
     </ul>
 
     <h3>2.3 Technical Data</h3>
     <ul>
       <li><span class="highlight">Session Tokens:</span> HTTP-only secure cookies for authentication</li>
-      <li><span class="highlight">IP Address:</span> Temporarily logged for security and rate limiting</li>
-      <li><span class="highlight">Device Information:</span> Browser type and version for compatibility</li>
+      <li><span class="highlight">Connection data:</span> The client IP is held temporarily in the in-process request limiter</li>
     </ul>
 
     <h2>3. How We Use Your Data</h2>
@@ -163,7 +160,7 @@
       <li>Provide and maintain the financial dashboard service</li>
       <li>Authenticate your account and secure your sessions</li>
       <li>Calculate account balances and financial metrics</li>
-      <li>Send essential communications (verification emails, security alerts)</li>
+      <li>Send password reset and contact messages when SMTP is configured</li>
       <li>Prevent fraud and protect against unauthorized access</li>
       <li>Comply with legal obligations</li>
     </ul>
@@ -171,20 +168,18 @@
     <h2>4. Data Security</h2>
     <p>We implement robust security measures to protect your data:</p>
     <ul>
-      <li><span class="highlight">Encryption:</span> All passwords are hashed using bcrypt</li>
+      <li><span class="highlight">Encryption:</span> Passwords are hashed with PBKDF2-HMAC-SHA256 and a per-password salt</li>
       <li><span class="highlight">Secure Sessions:</span> HTTP-only, same-origin cookies</li>
       <li><span class="highlight">Database Security:</span> User-scoped queries and soft deletion</li>
       <li><span class="highlight">Rate Limiting:</span> Protection against brute force attacks</li>
-      <li><span class="highlight">HTTPS:</span> All data transmitted over encrypted connections</li>
+      <li><span class="highlight">Transport:</span> Production deployments must use HTTPS at the trusted ingress</li>
       <li><span class="highlight">Password Checks:</span> Integration with Have I Been Pwned API</li>
     </ul>
 
     <h2>5. Data Retention</h2>
     <p>Your data is retained for as long as your account exists. When you delete your account:</p>
     <ul>
-      <li>All personal information is permanently removed</li>
-      <li>Financial data is deleted or anonymized</li>
-      <li>Audit logs may be retained for security purposes</li>
+      <li>Contact the service operator to request account deletion; deletion is handled manually</li>
     </ul>
 
     <h2>6. Third-Party Services</h2>
@@ -192,7 +187,8 @@
     <ul>
       <li><span class="highlight">Have I Been Pwned API:</span> To check password security (no passwords are sent)</li>
       <li><span class="highlight">Sharesansar:</span> To fetch public NEPSE market data</li>
-      <li><span class="highlight">Email Providers:</span> To send verification emails (configurable)</li>
+      <li><span class="highlight">Email Provider:</span> Sends password reset and contact messages when SMTP is configured</li>
+      <li><span class="highlight">Frontend CDNs and Google Fonts:</span> Serve the pinned Chart.js and Lucide scripts and web fonts</li>
     </ul>
 
     <h2>7. Your Rights</h2>
@@ -200,31 +196,29 @@
     <ul>
       <li>Access your personal data</li>
       <li>Correct inaccurate data</li>
-      <li>Delete your account and associated data</li>
+      <li>Request account deletion through the contact page; self-service deletion is not currently available</li>
       <li>Export your data</li>
-      <li>Opt out of non-essential communications</li>
+      <li>Export your ledger as CSV</li>
     </ul>
 
     <h2>8. Cookies</h2>
     <p>We use essential cookies for:</p>
     <ul>
-      <li>Session authentication (HTTP-only, secure)</li>
-      <li>Security and fraud prevention</li>
-      <li>Rate limiting</li>
+      <li>Session authentication</li>
     </ul>
-    <p>We do not use tracking or advertising cookies.</p>
+    <p>We do not use analytics, advertising, or tracking cookies.</p>
 
     <h2>9. Children's Privacy</h2>
     <p>FinSight is not intended for children under 13. We do not knowingly collect data from children.</p>
 
     <h2>10. International Data Transfers</h2>
-    <p>Your data is stored in your chosen database location. By using FinSight, you consent to the processing of your data in the location where your database is hosted.</p>
+    <p>Your data is stored in the database configured by the service operator. The operator is responsible for selecting and securing that database location.</p>
 
     <h2>11. Changes to This Policy</h2>
-    <p>We may update this Privacy Policy from time to time. We will notify you of significant changes via email.</p>
+    <p>We may update this Privacy Policy from time to time. The date above shows when this policy was last updated. Review it again when you continue using the service.</p>
 
     <h2>12. Contact Us</h2>
-    <p>If you have questions about this Privacy Policy, please contact us at <a href="/contact">our contact page</a>.</p>
+    <p>If you have questions about this Privacy Policy or want to request account deletion, please contact the service operator through <a href="/contact">our contact page</a>.</p>
   </div>
 </body>
 </html>

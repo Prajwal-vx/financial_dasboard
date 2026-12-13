@@ -9,8 +9,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+import pytest
 
 from backend.db import Base, get_db
+import backend.main as market_module
 from backend.main import app, auth_rate_limiter
 
 engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
@@ -30,23 +32,35 @@ app.dependency_overrides[get_db] = override_get_db
 client = TestClient(app)
 
 
-def register(email="test@example.com"):
-    auth_rate_limiter.clear()  # Clear rate limiter before each registration
-    response = client.post("/api/auth/register", json={"name": "Test", "email": email, "password": "a-secure-test-password", "currency": "NPR"})
-    assert response.status_code == 201
-    # SECURITY: Registration no longer returns a token - user must login explicitly
-    # Now we need to login after registration
-    auth_rate_limiter.clear()  # Clear rate limiter before login
-    login_response = client.post("/api/auth/login", json={"email": email, "password": "a-secure-test-password"})
-    assert login_response.status_code == 200
-    return {"Authorization": f"Bearer {login_response.json()['access_token']}"}
+@pytest.fixture(autouse=True)
+def clear_test_client_cookies():
+    client.cookies.clear()
+    yield
+    client.cookies.clear()
+
+
+def session_headers(response):
+    cookie_name = market_module.SESSION_COOKIE_NAME
+    cookie_value = response.cookies.get(cookie_name)
+    assert cookie_value
+    # TestClient uses HTTP while the production cookie is Secure, so send it
+    # explicitly to exercise the cookie-only authentication path.
+    return {"Cookie": f"{cookie_name}={cookie_value}"}
 
 
 def login(email="test@example.com", password="a-secure-test-password"):
-    auth_rate_limiter.clear()  # Clear rate limiter before each login
+    auth_rate_limiter.clear()
     response = client.post("/api/auth/login", json={"email": email, "password": password})
     assert response.status_code == 200
-    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+    return session_headers(response)
+
+
+def register(email="test@example.com"):
+    auth_rate_limiter.clear()
+    response = client.post("/api/auth/register", json={"name": "Test", "email": email, "password": "a-secure-test-password", "currency": "NPR"})
+    assert response.status_code == 201
+    assert "access_token" not in response.json()
+    return login(email)
 
 
 # ============================================================================
@@ -75,27 +89,26 @@ def test_auth_brute_force_timing():
 
     # Timing difference should be minimal (within 200ms due to test environment variance)
     # The dummy hash provides timing attack resistance, but test environments have variance
-    print(f"Non-existent: {time_nonexistent:.4f}s, Wrong password: {time_wrong_password:.4f}s, Correct: {time_correct:.4f}s")
     assert abs(time_nonexistent - time_wrong_password) < 0.2, "Timing attack vulnerability detected"
 
 
 def test_session_token_reuse():
     """Test if session tokens can be reused after logout"""
     headers = register("session-reuse@example.com")
-    token = headers["Authorization"].split(" ")[1]
+    token = headers["Cookie"].split("=", 1)[1]
     
     # Logout
     client.post("/api/auth/logout", headers=headers)
     
     # Try to reuse the token
-    response = client.get("/api/summary", headers={"Authorization": f"Bearer {token}"})
+    response = client.get("/api/summary", headers=headers)
     assert response.status_code == 401, "Session token should be invalid after logout"
 
 
 def test_session_token_expiration():
     """Test if expired sessions are properly rejected"""
     headers = register("session-expire@example.com")
-    token = headers["Authorization"].split(" ")[1]
+    token = headers["Cookie"].split("=", 1)[1]
     
     # Manually expire the session in the database using the same session
     from backend.models import SessionToken
@@ -110,7 +123,7 @@ def test_session_token_expiration():
     db.close()
     
     # Try to use expired token
-    response = client.get("/api/summary", headers={"Authorization": f"Bearer {token}"})
+    response = client.get("/api/summary", headers=headers)
     assert response.status_code == 401, "Expired session should be rejected"
 
 
@@ -385,7 +398,7 @@ def test_bypass_rate_limit():
     auth_rate_limiter.clear()
     
     # Exhaust rate limit
-    for _ in range(10):
+    for _ in range(5):
         response = client.post("/api/auth/login", json={"email": "test@example.com", "password": "wrong"})
         assert response.status_code == 401
     
@@ -418,13 +431,7 @@ def test_cors_configuration():
         }
     )
     
-    # Check if evil.com is allowed
-    allow_origin = response.headers.get("Access-Control-Allow-Origin")
-    print(f"CORS test: Allow-Origin for evil.com: {allow_origin}")
-    
-    # Should not allow evil.com (only localhost is configured)
-    if allow_origin:
-        assert allow_origin in ["http://127.0.0.1:8000", "http://localhost:8000"], "CORS is too permissive"
+    assert response.headers.get("Access-Control-Allow-Origin") is None
 
 
 # ============================================================================
@@ -466,8 +473,7 @@ def test_registration_does_not_auto_login():
     })
     assert response.status_code == 201
 
-    # SECURITY: Registration should NOT return a token
-    assert response.json()["access_token"] == "", "Registration should not return an access token"
+    assert "access_token" not in response.json(), "Registration must not return a session token"
 
     # SECURITY: Registration should NOT set a session cookie
     set_cookie = response.headers.get("set-cookie", "")
@@ -484,17 +490,19 @@ def test_registration_does_not_auto_login():
         "password": "a-secure-test-password",
     })
     assert login_response.status_code == 200
-    assert login_response.json()["access_token"] != "", "Login should return an access token"
+    assert "access_token" not in login_response.json(), "Login must not expose the session token in JSON"
+    assert "httponly" in login_response.headers.get("set-cookie", "").lower()
+    assert client.get("/api/summary", headers=session_headers(login_response)).status_code == 200
 
 
 def test_login_page_redirects_authenticated_users():
     """Test that authenticated users are redirected from login page to dashboard"""
     # Register and login a user
-    register("redirect-test@example.com")
+    headers = register("redirect-test@example.com")
     
     # Try to access login page while authenticated
     # The TestClient doesn't follow redirects by default, so we check the response
-    response = client.get("/login")
+    response = client.get("/login", headers=headers)
     # If authenticated, should get dashboard HTML (index.html)
     # If not authenticated, would get login HTML (login.html)
     # Since we're authenticated, we should get the dashboard

@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contact Us - FinSight</title>
   <meta name="description" content="Get in touch with the FinSight team. We're here to help with your questions, feedback, and support requests.">
-  <link rel="canonical" href="https://finsight.example.com/contact">
   <meta property="og:title" content="Contact Us - FinSight">
   <meta property="og:description" content="Get in touch with the FinSight team for support, feedback, or questions.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://finsight.example.com/contact">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -208,10 +206,8 @@
       <h1>Contact Us</h1>
       <p class="subtitle">Have questions or feedback? We'd love to hear from you.</p>
 
-      <div id="success-message" class="message success">
-        Thank you for your message! We'll get back to you within 24-48 hours.
-      </div>
-      <div id="error-message" class="message error"></div>
+      <div id="success-message" class="message success" role="status" aria-live="polite"></div>
+      <div id="error-message" class="message error" role="alert" aria-live="assertive"></div>
 
       <div id="loading" class="loading">
         <div class="spinner"></div>
@@ -255,55 +251,6 @@
     </div>
   </div>
 
-  <script>
-    document.getElementById('contact-form').addEventListener('submit', async function(e) {
-      e.preventDefault();
-
-      const form = this;
-      const submitBtn = document.getElementById('submit-btn');
-      const loading = document.getElementById('loading');
-      const successMessage = document.getElementById('success-message');
-      const errorMessage = document.getElementById('error-message');
-
-      // Hide previous messages
-      successMessage.style.display = 'none';
-      errorMessage.style.display = 'none';
-
-      // Show loading state
-      submitBtn.disabled = true;
-      loading.classList.add('active');
-
-      // Get form data
-      const formData = new FormData(form);
-      const data = Object.fromEntries(formData);
-
-      try {
-        // Simulate API call (replace with actual endpoint)
-        await new Promise(resolve => setTimeout(resolve, 1500));
-
-        // For now, just show success (in production, send to actual API)
-        // TODO: Implement actual API endpoint for contact form
-
-        // Show success message
-        successMessage.style.display = 'block';
-        form.reset();
-
-        // In production, you would do:
-        // const response = await fetch('/api/contact', {
-        //   method: 'POST',
-        //   headers: { 'Content-Type': 'application/json' },
-        //   body: JSON.stringify(data)
-        // });
-        // if (!response.ok) throw new Error('Failed to send message');
-
-      } catch (error) {
-        errorMessage.textContent = 'Failed to send your message. Please try again later.';
-        errorMessage.style.display = 'block';
-      } finally {
-        submitBtn.disabled = false;
-        loading.classList.remove('active');
-      }
-    });
-  </script>
+  <script src="/contact.js" defer></script>
 </body>
 </html>

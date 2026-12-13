@@ -2,7 +2,8 @@
 
 const form = document.getElementById('reset-form');
 const message = document.getElementById('message');
-const token = new URLSearchParams(window.location.search).get('token');
+const token = new URLSearchParams(window.location.hash.slice(1)).get('token');
+if (token) window.history.replaceState(null, '', `${window.location.pathname}#token=${encodeURIComponent(token)}`);
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();

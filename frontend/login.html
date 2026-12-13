@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sign In - FinSight Financial Dashboard</title>
     <meta name="description" content="Sign in to your FinSight financial dashboard to manage your personal ledger, track expenses, and monitor your investments securely." />
-    <link rel="canonical" href="https://finsight.example.com/login" />
     <meta property="og:title" content="Sign In - FinSight Financial Dashboard" />
     <meta property="og:description" content="Secure sign in to your personal financial dashboard. Track expenses, manage accounts, and monitor investments." />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://finsight.example.com/login" />
-    <meta property="og:image" content="https://finsight.example.com/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Sign In - FinSight Financial Dashboard" />
     <meta name="twitter:description" content="Secure sign in to your personal financial dashboard." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
       :root {
         --bg: #061b22;
@@ -36,7 +36,7 @@
         min-height: 100vh;
         display: grid;
         place-items: center;
-        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
         background:
           radial-gradient(circle at top left, rgba(32, 111, 111, 0.26), transparent 28%),
           linear-gradient(130deg, #061b22 0%, #0b1f2b 55%, #081111 100%);
@@ -51,7 +51,7 @@
       .auth-card {
         background: var(--panel);
         border: 1px solid var(--panel-border);
-        border-radius: 26px;
+        border-radius: 18px;
         box-shadow: 0 25px 60px var(--shadow);
         padding: 28px 28px 22px;
       }
@@ -101,11 +101,13 @@
         background: var(--error-bg);
         border: 1px solid rgba(255, 174, 174, 0.35);
         font-weight: 600;
+        line-height: 1.5;
       }
 
       .form-error.visible {
         display: block;
       }
+      .auth-success-link { color: inherit; text-underline-offset: 3px; }
 
       .hidden {
         display: none !important;
@@ -137,6 +139,7 @@
         border-color: rgba(92, 197, 187, 0.9);
         box-shadow: 0 0 0 3px rgba(116, 232, 214, 0.18);
       }
+      input { transition: border-color 160ms ease, box-shadow 160ms ease; }
 
       .hint {
         font-size: 0.85rem;
@@ -144,6 +147,60 @@
         margin-top: 8px;
         display: block;
       }
+
+      .password-field { position: relative; }
+      .password-field input { padding-right: 58px; }
+      .password-visibility {
+        position: absolute;
+        top: 50%;
+        right: 7px;
+        transform: translateY(-50%);
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        color: #35525c;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        cursor: pointer;
+      }
+      .password-visibility:hover { background: rgba(13, 35, 48, .08); }
+      .password-visibility:focus-visible, button:focus-visible {
+        outline: 3px solid #73efdc;
+        outline-offset: 2px;
+      }
+      .form-utility-row {
+        display: flex;
+        justify-content: flex-end;
+        margin: -4px 0 12px;
+      }
+      .text-link {
+        color: #73efdc;
+        border: 0;
+        background: none;
+        font-size: .9rem;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+        padding: 6px 2px;
+      }
+      .text-link:disabled, button:disabled { cursor: wait; opacity: .65; }
+
+      .auth-footer {
+        margin-top: 22px;
+        padding-top: 16px;
+        border-top: 1px solid var(--panel-border);
+        color: var(--muted);
+        font-size: .82rem;
+        line-height: 1.6;
+        text-align: center;
+      }
+      .auth-footer nav { display: flex; justify-content: center; gap: 14px; margin-top: 8px; }
+      .auth-footer a { color: var(--text); text-underline-offset: 3px; }
+      .auth-footer a:hover { color: var(--primary-1); }
 
       .primary-btn {
         width: 100%;
@@ -159,6 +216,8 @@
       }
 
       .primary-btn:hover { filter: brightness(1.03); }
+      .primary-btn:active:not(:disabled) { transform: translateY(1px); }
+      .primary-btn:disabled { cursor: wait; opacity: .72; }
 
       .secondary-link {
         display: block;
@@ -172,6 +231,7 @@
         font-size: 1rem;
         cursor: pointer;
         padding: 8px;
+        min-height: 44px;
       }
 
       @media (max-width: 520px) {
@@ -227,37 +287,37 @@
         *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
       }
     </style>
-  </head>
+    <meta name="robots" content="noindex, nofollow">
+</head>
   <body>
     <main class="auth-shell">
-        <section class="auth-card" aria-labelledby="auth-heading">
+      <section class="auth-card" aria-labelledby="auth-heading">
         <div class="brand" aria-label="FinSight logo">
           <img class="brand-logo" src="/logo.svg" alt="FinSight Logo" loading="lazy">
           <p class="brand-label">FinSight</p>
         </div>
 
-        <h1 id="auth-heading">Sign in to your Dashboard</h1>
-        <p id="auth-lead" class="subtitle">Your financial records are stored in your own account.</p>
+        <h1 id="auth-heading">Welcome back</h1>
+        <p id="auth-lead" class="subtitle">Sign in to view and manage your personal ledger.</p>
 
-        <p id="auth-error" class="form-error" role="alert"></p>
-        <button id="request-password-reset" type="button" class="secondary-link">Forgot password?</button>
+        <p id="auth-error" class="form-error" role="status" aria-live="polite" aria-atomic="true"></p>
 
         <form id="auth-form">
           <div class="field hidden" id="name-field">
             <label for="name">Name</label>
-            <input id="name" name="name" type="text" autocomplete="name" />
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="100" />
           </div>
 
           <div class="field">
             <label for="email">Email</label>
-            <input id="email" name="email" type="email" autocomplete="email" required />
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" required />
           </div>
 
           <div class="field">
             <label for="password">Password</label>
-            <div style="position: relative;">
-              <input id="password" name="password" type="password" autocomplete="current-password" required style="padding-right: 48px;" />
-              <button type="button" id="toggle-password" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--muted); padding: 8px;" aria-label="Toggle password visibility">
+            <div class="password-field">
+              <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required />
+              <button type="button" id="toggle-password" class="password-visibility" aria-label="Show password" aria-pressed="false">
                 <svg id="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                   <circle cx="12" cy="12" r="3"></circle>
@@ -268,13 +328,25 @@
                 </svg>
               </button>
             </div>
-            <small class="hint">Use at least 12 characters.</small>
+            <small id="password-hint" class="hint hidden">Use at least 12 characters.</small>
+          </div>
+
+          <div class="form-utility-row" id="password-reset-row">
+            <button id="request-password-reset" type="button" class="text-link">Forgot password?</button>
           </div>
 
           <button id="auth-submit" type="submit" class="primary-btn">Sign in</button>
         </form>
 
         <button id="auth-mode-toggle" type="button" class="secondary-link">Create a new account</button>
+        <footer class="auth-footer">
+          Keep your finances organized in one private ledger.
+          <nav aria-label="Helpful links">
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
+            <a href="/contact">Contact</a>
+          </nav>
+        </footer>
       </section>
     </main>
 

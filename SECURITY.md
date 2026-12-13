@@ -1,43 +1,31 @@
-# Security Status
+# Security notes
 
-**Reviewed:** October 24, 2026
-
-FinSight has baseline application protections, but it is **not ready for real financial records on a public deployment**. This source review and automated test run are not an independent penetration test or a third-party dependency vulnerability scan.
-
-See [SECURITY_AUDIT_REPORT.md](./SECURITY_AUDIT_REPORT.md) for current findings and deployment gates.
+This file describes protections visible in the current source. It is not a third-party penetration test or a dependency vulnerability scan.
 
 ## Implemented
 
-- Passwords are hashed with PBKDF2-HMAC-SHA256 using 310,000 iterations and a per-password salt.
-- Session tokens are random, stored as SHA-256 hashes, expire, and are invalidated on logout.
-- Private ledger queries enforce authenticated user ownership.
-- Request schemas validate monetary precision, positive amounts, currency, type, dates, and input lengths.
-- Request bodies are limited to 1 MiB, including streamed bodies without a `Content-Length` header.
-- Security headers are applied to responses; API responses use `Cache-Control: no-store`.
-- Session cookies are HTTP-only, Secure, and SameSite=Lax. Login returns user details only; it does not return the session token in JSON.
-- Signup enforces a 12-character minimum and checks Have I Been Pwned using its k-anonymity range API.
-- Login and signup are limited to five attempts per rolling 15 minutes per IP and normalized email.
-- User-supplied values are escaped by the dashboard before insertion into HTML. API JSON returns raw strings by design.
-- Ledger mutations include audit-log entries.
+- Passwords are stored as PBKDF2-HMAC-SHA256 hashes with per-password salts.
+- Session tokens are random, stored as SHA-256 hashes, expire, and are delivered only in HTTP-only, Secure, SameSite=Lax cookies.
+- Protected account, category, transaction, and summary queries are scoped to the signed-in user.
+- Financial mutations and audit records are committed together; transaction deletion is soft deletion.
+- Input schemas validate lengths, decimal precision, currencies, dates, and transaction types.
+- Request bodies are capped at 1 MiB, including streamed bodies without `Content-Length`.
+- Login, registration, password reset, and contact requests are throttled in process.
+- Security headers, a restrictive Content Security Policy, and `Cache-Control: no-store` on API responses are applied.
+- User supplied text is escaped where rendered into dashboard HTML.
+- Password checks use the Have I Been Pwned range API; only the first five SHA-1 characters are sent.
 
-## Known Limitations
+## Current limitations
 
-- Authentication rate limiting is in-process and is not distributed across workers or instances; configure a shared limiter before scaling.
-- HTTPS, secret management, tested backups, monitoring, audit-log retention, and database migrations remain deployment requirements.
-- This repository does not use Supabase or Clerk and has no role model or Supabase RLS. Email verification and password reset use the app's own single-use tokens. Configure `APP_BASE_URL` and SMTP settings before production signup; local development without SMTP returns manual links. MFA is not implemented.
-- HIBP lookup fails open when the HIBP service is unreachable; the 12-character minimum still applies.
-- Goals are browser-local; budgets are not configurable or persisted.
-- Historical balance and cash-flow charts do not yet derive complete history from ledger data.
-- Market data depends on an external HTML source.
-- SQLite is not encrypted by the application, and CDN scripts do not use Subresource Integrity.
-- The browser refreshes all transaction pages periodically; very large ledgers should move to server-side filtering and pagination.
+- Rate limits are process-local. They do not protect a multi-worker or multi-instance deployment without a shared limiter.
+- The project has no Alembic migrations, MFA, or self-service account deletion.
+- Password reset and contact delivery require configured SMTP. Contact messages are not stored in the database.
+- Goals and budget caps are browser-local. They do not sync or appear in database backups.
+- SQLite is not encrypted by the application. Use a secured database and transport layer for deployment.
+- Historical charts are unavailable until complete ledger-derived history is implemented. Market quotes depend on an external HTML page that can change.
+- Chart.js and Lucide load from pinned CDN versions without Subresource Integrity.
+- The test suite does not scan dependencies or validate deployment infrastructure.
 
-## Verification
+## Deployment requirements
 
-Run the automated tests with:
-
-```powershell
-python -m pytest -q
-```
-
-The previous suite result was 43 tests on October 7, 2026. The current environment did not have pytest installed, so the updated code could not be regression-tested here.
+Before storing real records on a public deployment, configure HTTPS at a trusted ingress, managed secrets, a supported database, database migrations, shared rate limiting, tested backups and restores, monitoring, and an incident response process. Keep the application and API on the same origin so the session cookie remains protected.

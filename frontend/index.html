@@ -5,12 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Financial Dashboard - FinSight Personal Finance Tracker</title>
   <meta name="description" content="Track your personal finances with FinSight. Manage accounts, monitor transactions, analyze cash flow, and track investments in one secure dashboard.">
-  <link rel="canonical" href="https://finsight.example.com/dashboard">
   <meta property="og:title" content="Financial Dashboard - FinSight Personal Finance Tracker">
   <meta property="og:description" content="Track your personal finances with FinSight. Manage accounts, monitor transactions, analyze cash flow, and track investments in one secure dashboard.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://finsight.example.com/dashboard">
-  <meta property="og:image" content="https://finsight.example.com/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Financial Dashboard - FinSight Personal Finance Tracker">
   <meta name="twitter:description" content="Track your personal finances with FinSight. Manage accounts, monitor transactions, analyze cash flow, and track investments.">
@@ -18,77 +15,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "FinSight",
-    "description": "Personal financial dashboard for tracking accounts, transactions, and investments",
-    "url": "https://finsight.example.com",
-    "applicationCategory": "FinanceApplication",
-    "operatingSystem": "Web",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "FinSight",
-      "url": "https://finsight.example.com",
-      "logo": "https://finsight.example.com/logo.svg"
-    },
-    "breadcrumb": {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Home",
-          "item": "https://finsight.example.com/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "Dashboard",
-          "item": "https://finsight.example.com/dashboard"
-        }
-      ]
-    }
-  }
-  </script>
 
-  <!-- Google Analytics (replace GA_MEASUREMENT_ID with your actual ID) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=GA_MEASUREMENT_ID"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'GA_MEASUREMENT_ID');
-  </script>
-
-  <!-- Google Search Console Verification (replace with your verification code) -->
-  <meta name="google-site-verification" content="YOUR_VERIFICATION_CODE" />
-
-  <!-- Organization Schema -->
-  <link rel="schema.org" href="https://finsight.example.com/schema.json">
+  <meta name="robots" content="noindex, nofollow">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
-
-  <!-- Cookie Consent Banner -->
-  <div id="cookie-banner" class="cookie-banner" role="dialog" aria-label="Cookie consent">
-    <div class="cookie-banner-content">
-      <p class="cookie-banner-text">
-        We use essential cookies to secure your session and provide the service. By continuing, you agree to our use of cookies.
-        <a href="/privacy" class="cookie-banner-link">Learn more</a>
-      </p>
-      <div class="cookie-banner-buttons">
-        <button id="cookie-accept" class="btn btn-primary btn-sm">Accept</button>
-        <button id="cookie-decline" class="btn btn-outline btn-sm">Decline</button>
-      </div>
-    </div>
-  </div>
 
   <!-- Scroll Progress Bar -->
   <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
@@ -102,14 +33,6 @@
   <a href="/contact" class="floating-contact-btn" aria-label="Contact us" title="Contact us">
     <i data-lucide="message-circle" aria-hidden="true"></i>
   </a>
-
-  <!-- Loading Overlay -->
-  <div id="loading-overlay" class="loading-overlay" aria-hidden="true">
-    <div class="loading-spinner"></div>
-    <p>Loading...</p>
-  </div>
-
-  <canvas id="finance-bg-canvas" class="finance-bg-canvas" aria-hidden="true"></canvas>
 
   <!-- Sign-in now lives only in /login.html. app.js should redirect there when there is no valid session. -->
 
@@ -126,8 +49,8 @@
       </div>
 
       <nav class="sidebar-nav">
-        <p class="nav-section-label">Books</p>
-        <button type="button" class="nav-item active" data-view="overview">
+        <p class="nav-section-label">Finance</p>
+        <button type="button" class="nav-item active" data-view="overview" aria-current="page">
           <i data-lucide="layout-dashboard" aria-hidden="true"></i>
           <span>Overview</span>
         </button>
@@ -137,11 +60,11 @@
         </button>
         <button type="button" class="nav-item" data-view="markets">
           <i data-lucide="candlestick-chart" aria-hidden="true"></i>
-          <span>Market data</span>
+          <span>Market watch</span>
         </button>
         <button type="button" class="nav-item" data-view="transactions">
           <i data-lucide="scroll-text" aria-hidden="true"></i>
-          <span>Ledger</span>
+          <span>Transactions</span>
         </button>
         <button type="button" class="nav-item" data-view="accounts">
           <i data-lucide="landmark" aria-hidden="true"></i>
@@ -152,7 +75,7 @@
           <span>Budgets</span>
         </button>
 
-        <p class="nav-section-label">Moves</p>
+        <p class="nav-section-label">Actions</p>
         <!-- These two are actions, not views. app.js should bind them by data-action. -->
         <button type="button" class="nav-item" data-action="open-transfer" id="btn-quick-transfer-nav">
           <i data-lucide="arrow-left-right" aria-hidden="true"></i>
@@ -165,14 +88,11 @@
       </nav>
 
       <div class="sidebar-card">
-        <div class="health-header">
-          <div class="health-title">Ledger status</div>
-          <span class="health-score-badge" id="health-score-badge">Live</span>
+        <div class="sidebar-card-heading">
+          <div class="sidebar-card-title">Active accounts</div>
+          <span class="sidebar-card-count" id="account-count-badge">0</span>
         </div>
-        <div class="health-progress-bg" role="progressbar" aria-label="Ledger sync" aria-valuemin="0" aria-valuemax="100" aria-valuenow="94" id="health-progress-wrap">
-          <div class="health-progress-bar" id="health-progress-bar" style="width: 94%"></div>
-        </div>
-        <p class="health-desc">Account balances and posted activity sync from your database.</p>
+        <p class="sidebar-card-note">Your visible account balances are included in the overview.</p>
       </div>
 
       <div class="sidebar-footer">
@@ -188,26 +108,32 @@
     </aside>
 
     <div class="main-wrapper">
-      <p class="sync-status-banner" role="status" id="sync-status">Connected to your private ledger.</p>
+      <div class="sync-status-banner" role="group" aria-label="Data update status">
+        <span id="sync-status">Connecting to your ledger…</span>
+        <button type="button" class="sync-refresh-btn" id="btn-refresh-data" aria-label="Refresh data now" title="Refresh data now">
+          <i data-lucide="refresh-cw" aria-hidden="true"></i>
+          <span>Refresh</span>
+        </button>
+      </div>
       <header class="topbar">
         <div class="topbar-left">
           <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
             <i data-lucide="menu" aria-hidden="true"></i>
           </button>
+          <button type="button" class="icon-btn global-search-toggle" id="global-search-toggle" aria-label="Open search" aria-controls="global-search" aria-expanded="false">
+            <i data-lucide="search" aria-hidden="true"></i>
+          </button>
           <div class="search-box">
             <i data-lucide="search" aria-hidden="true"></i>
-            <label class="sr-only" for="global-search">Search</label>
-            <input type="search" id="global-search" placeholder="Search descriptions, merchants, accounts…">
+            <label class="sr-only" for="global-search">Search your ledger or market data</label>
+            <input type="search" id="global-search" placeholder="Search ledger or market · press Enter">
           </div>
         </div>
 
         <div class="topbar-right">
           <div class="currency-dropdown-wrap">
-            <label class="sr-only" for="currency-select">Display currency</label>
             <i data-lucide="globe" class="currency-icon" aria-hidden="true"></i>
-            <select id="currency-select" class="currency-select">
-              <option value="NPR" selected>NPR</option>
-            </select>
+            <span class="currency-select" aria-label="Display currency: Nepalese rupee">NPR</span>
           </div>
 
           <div class="date-badge">
@@ -221,71 +147,43 @@
             <i data-lucide="sun" id="theme-icon-sun" class="hidden" aria-hidden="true"></i>
           </button>
 
-          <div class="notif-wrapper">
-            <button type="button" class="icon-btn notif-btn" id="notif-btn" aria-label="Notifications" aria-expanded="false" aria-controls="notif-dropdown">
-              <i data-lucide="bell" aria-hidden="true"></i>
-              <span class="notif-dot hidden" id="notif-dot" aria-hidden="true"></span>
-            </button>
-            <div class="notif-dropdown" id="notif-dropdown" role="region" aria-label="Notifications">
-              <div class="notif-header">
-                <h3>Ledger alerts</h3>
-                <span class="badge badge-sm" id="notif-count">0</span>
-              </div>
-              <div class="notif-list" id="notif-list">
-                <p class="empty-hint p-4">No unread ledger alerts.</p>
-              </div>
-            </div>
-          </div>
-
           <button type="button" class="btn btn-primary" id="btn-open-add-modal">
             <i data-lucide="plus" aria-hidden="true"></i>
-            <span>Add entry</span>
+            <span>Add transaction</span>
           </button>
         </div>
       </header>
 
       <main class="content-container" id="main-content">
-        <!-- Breadcrumb Navigation -->
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-          <ol class="breadcrumb-list">
-            <li class="breadcrumb-item">
-              <a href="/">Home</a>
-            </li>
-            <li class="breadcrumb-item active" aria-current="page">
-              Dashboard
-            </li>
-          </ol>
-        </nav>
-
         <section class="view-panel active" id="view-overview">
           <div class="page-title-row">
             <div>
-              <h1 class="page-title">Financial dashboard</h1>
-              <p class="page-subtitle" id="overview-greeting">Your finances, grounded in your ledger.</p>
-              <p class="last-updated-date">Last updated: <span id="last-updated">October 24, 2026</span></p>
+              <p class="overview-eyebrow">YOUR MONEY, AT A GLANCE</p>
+              <h1 class="page-title">Overview</h1>
+              <p class="page-subtitle" id="overview-greeting">Your financial snapshot, all in one place.</p>
             </div>
             <div class="action-btn-group">
+              <button type="button" class="btn btn-primary" id="btn-home-add-entry">
+                <i data-lucide="plus" aria-hidden="true"></i>
+                <span>Add transaction</span>
+              </button>
               <button type="button" class="btn btn-outline" id="btn-quick-transfer">
                 <i data-lucide="send" aria-hidden="true"></i>
                 <span>Transfer</span>
-              </button>
-              <button type="button" class="btn btn-secondary" id="btn-export-csv">
-                <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
-                <span>CSV</span>
               </button>
             </div>
           </div>
 
           <div class="kpi-grid">
-            <div class="kpi-card">
+            <div class="kpi-card kpi-card-primary">
               <div class="kpi-top">
-                <span class="kpi-label">Account balance</span>
+                <span class="kpi-label">Total account balance</span>
                 <span class="kpi-icon"><i data-lucide="wallet" aria-hidden="true"></i></span>
               </div>
               <div class="kpi-value" id="kpi-net-worth-val">—</div>
               <div class="kpi-bottom">
-                <span class="trend-badge" id="kpi-nw-delta">Live balance</span>
-                <span class="kpi-comparison">all active accounts</span>
+                <span class="trend-badge" id="kpi-nw-delta">Across active accounts</span>
+                <span class="kpi-comparison">Posted balances</span>
               </div>
             </div>
             <div class="kpi-card">
@@ -327,15 +225,15 @@
             <div class="card chart-card main-chart-card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Ledger balance history</h2>
-                  <p class="card-subtitle">Closing account balances from posted activity</p>
+                  <h2 class="card-title">Net activity</h2>
+                  <p class="card-subtitle">Cumulative posted income less expenses · transfers excluded</p>
                 </div>
                 <div class="btn-group time-filters" id="timeframe-selector" role="group" aria-label="Chart range">
-                  <button type="button" class="time-btn" data-time="1W">1W</button>
-                  <button type="button" class="time-btn" data-time="1M">1M</button>
-                  <button type="button" class="time-btn" data-time="6M">6M</button>
-                  <button type="button" class="time-btn active" data-time="1Y">1Y</button>
-                  <button type="button" class="time-btn" data-time="ALL">All</button>
+                  <button type="button" class="time-btn" data-time="1W" aria-pressed="false">1W</button>
+                  <button type="button" class="time-btn" data-time="1M" aria-pressed="false">1M</button>
+                  <button type="button" class="time-btn" data-time="6M" aria-pressed="false">6M</button>
+                  <button type="button" class="time-btn active" data-time="1Y" aria-pressed="true">1Y</button>
+                  <button type="button" class="time-btn" data-time="ALL" aria-pressed="false">All</button>
                 </div>
               </div>
               <div class="card-body chart-body">
@@ -368,10 +266,10 @@
             <div class="card market-card">
               <div class="card-header">
                 <div class="flex-align-center gap-2">
-                  <h2 class="card-title">Market data</h2>
-                  <span class="live-dot" title="Market snapshot from Sharesansar"></span>
+                  <h2 class="card-title">NEPSE market</h2>
+                  <span class="market-freshness" id="market-freshness">Waiting for update</span>
                 </div>
-                <button type="button" class="link-btn" id="btn-view-all-markets">Full board</button>
+                <button type="button" class="link-btn" id="btn-view-all-markets">View market</button>
               </div>
               <div class="card-body p-0">
                 <div class="market-ticker-table-wrap">
@@ -393,18 +291,18 @@
             <div class="card transactions-card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Latest entries</h2>
-                  <p class="card-subtitle">Debits, credits, dividends</p>
+                  <h2 class="card-title">Recent activity</h2>
+                  <p class="card-subtitle">Recent debits, credits and transfers</p>
                 </div>
-                <button type="button" class="link-btn" id="btn-view-all-transactions">Open ledger</button>
+                <button type="button" class="link-btn" id="btn-view-all-transactions">View all</button>
               </div>
               <div class="card-body p-0">
                 <div class="table-responsive">
                   <table class="data-table">
                     <thead>
                       <tr>
-                        <th>Entry</th>
-                        <th>Book</th>
+                        <th>Description</th>
+                        <th>Category</th>
                         <th>Date</th>
                         <th>Amount</th>
                         <th>Status</th>
@@ -420,7 +318,7 @@
           <div class="card full-width expense-breakdown-card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Where money went</h2>
+                <h2 class="card-title">Spending by category</h2>
                 <p class="card-subtitle">Click a category to filter the ledger</p>
               </div>
               <div class="badge badge-accent" id="overview-outflow-badge">Outflow —</div>
@@ -441,8 +339,8 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Milestones</h2>
-                  <p class="card-subtitle">Capital still to put aside</p>
+                  <h2 class="card-title">Savings goals</h2>
+                  <p class="card-subtitle">Progress toward your targets</p>
                 </div>
                 <button type="button" class="btn btn-sm btn-outline" id="btn-add-goal">
                   <i data-lucide="plus" aria-hidden="true"></i> Add
@@ -455,10 +353,13 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Budget caps</h2>
-                  <p class="card-subtitle">Five largest books</p>
+                  <h2 class="card-title">Budgets</h2>
+                  <p class="card-subtitle">Five highest-spend categories</p>
                 </div>
-                <span class="badge badge-success" id="overall-budget-status">On track</span>
+                <div class="flex-align-center gap-2">
+                  <span class="badge badge-success" id="overall-budget-status">On track</span>
+                  <button type="button" class="link-btn" id="btn-view-budgets">Manage</button>
+                </div>
               </div>
               <div class="card-body">
                 <div class="budget-bars-list" id="budget-bars-container"></div>
@@ -474,8 +375,8 @@
               <p class="page-subtitle">Inflow against living and investment outflows.</p>
             </div>
             <div class="btn-group" id="analytics-range" role="group" aria-label="Analytics range">
-              <button type="button" class="btn btn-outline active" data-range="ytd">Year to date</button>
-              <button type="button" class="btn btn-outline" data-range="t12">Trailing 12m</button>
+              <button type="button" class="btn btn-outline active" data-range="ytd" aria-pressed="true">Year to date</button>
+              <button type="button" class="btn btn-outline" data-range="t12" aria-pressed="false">Trailing 12m</button>
             </div>
           </div>
           <div class="analytics-charts-grid">
@@ -483,7 +384,7 @@
               <div class="card-header">
                 <div>
                   <h2 class="card-title">Inflow vs outflow</h2>
-                  <p class="card-subtitle">Last six months</p>
+                  <p class="card-subtitle" id="cashflow-chart-subtitle">Year to date</p>
                 </div>
               </div>
               <div class="card-body chart-body-lg">
@@ -493,16 +394,14 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Spending by book</h2>
+                  <h2 class="card-title">Spending by category</h2>
                   <p class="card-subtitle">This month’s outflow mix</p>
                 </div>
               </div>
               <div class="card-body chart-body">
-                <canvas id="expenseCategoryChart" role="img" aria-label="This month's outflow by book"></canvas>
+                <canvas id="expenseCategoryChart" role="img" aria-label="This month's outflow by category"></canvas>
               </div>
             </div>
-            <!-- "Five-year sketch" removed until a forecast model is connected.
-                 Restore it, and the #projectionChart code in app.js, when forecasts exist. -->
           </div>
         </section>
 
@@ -540,7 +439,6 @@
                       <th>%</th>
                       <th>Day range</th>
                       <th>Volume</th>
-                      <th>Action</th>
                     </tr>
                   </thead>
                   <tbody id="full-market-tbody"></tbody>
@@ -554,15 +452,15 @@
         <section class="view-panel" id="view-transactions">
           <div class="page-title-row">
             <div>
-              <h1 class="page-title">Ledger</h1>
-              <p class="page-subtitle">Every posted debit and credit.</p>
+              <h1 class="page-title">Transactions</h1>
+              <p class="page-subtitle">Income, expenses and transfers across your accounts.</p>
             </div>
             <div class="action-btn-group">
               <button type="button" class="btn btn-outline" id="btn-export-transactions-csv">
                 <i data-lucide="download" aria-hidden="true"></i> CSV
               </button>
               <button type="button" class="btn btn-primary" id="btn-add-transaction-ledger">
-                <i data-lucide="plus" aria-hidden="true"></i> Add entry
+                <i data-lucide="plus" aria-hidden="true"></i> Add transaction
               </button>
             </div>
           </div>
@@ -577,7 +475,7 @@
                 </div>
               </div>
               <div class="filter-group">
-                <label for="tx-category-filter">Book</label>
+                <label for="tx-category-filter">Category</label>
                 <select id="tx-category-filter">
                   <option value="all">All</option>
                   <option value="Income">Income</option>
@@ -626,7 +524,7 @@
                   <tr>
                     <th>Date</th>
                     <th>Description</th>
-                    <th>Book</th>
+                    <th>Category</th>
                     <th>Account</th>
                     <th>Amount</th>
                     <th>Status</th>
@@ -665,12 +563,12 @@
         <section class="view-panel" id="view-budgets">
           <div class="page-title-row">
             <div>
-              <h1 class="page-title">Spending &amp; milestones</h1>
-              <p class="page-subtitle">Current-month spending and personal savings targets.</p>
+              <h1 class="page-title">Budgets &amp; savings goals</h1>
+              <p class="page-subtitle">Track this month’s spending and progress toward your goals.</p>
             </div>
             <div class="action-btn-group">
               <button type="button" class="btn btn-primary" id="btn-open-create-goal">
-                <i data-lucide="plus-circle" aria-hidden="true"></i> New milestone
+                <i data-lucide="plus-circle" aria-hidden="true"></i> Add savings goal
               </button>
             </div>
           </div>
@@ -678,8 +576,8 @@
             <div class="card full-width">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Monthly caps</h2>
-                  <p class="card-subtitle">Spend against the ceiling</p>
+                  <h2 class="card-title">Monthly budgets</h2>
+                  <p class="card-subtitle">Posted spending compared with limits saved in this browser</p>
                 </div>
                 <div class="budget-summary-badge" id="budget-total-spend-badge">—</div>
               </div>
@@ -690,8 +588,8 @@
             <div class="card full-width">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Milestones</h2>
-                  <p class="card-subtitle">Multi-year pools</p>
+                  <h2 class="card-title">Savings goals</h2>
+                  <p class="card-subtitle">Long-term targets you’re working toward</p>
                 </div>
               </div>
               <div class="card-body">
@@ -704,12 +602,12 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="add-tx-modal" role="dialog" aria-modal="true" aria-labelledby="add-tx-title">
+  <div class="modal-overlay" id="add-tx-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="add-tx-title">
     <div class="modal-card">
       <div class="modal-header">
         <div class="flex-align-center gap-2">
           <div class="modal-icon-badge"><i data-lucide="scroll-text" aria-hidden="true"></i></div>
-          <h3 class="modal-title" id="add-tx-title">New ledger entry</h3>
+          <h3 class="modal-title" id="add-tx-title">Add transaction</h3>
         </div>
         <button type="button" class="modal-close-btn" id="btn-close-tx-modal" aria-label="Close"><i data-lucide="x" aria-hidden="true"></i></button>
       </div>
@@ -732,7 +630,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="tx-category">Book</label>
+            <label for="tx-category">Category</label>
             <select id="tx-category" required></select>
           </div>
           <div class="form-group">
@@ -753,13 +651,13 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-ghost" id="btn-cancel-tx-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Post entry</button>
+          <button type="submit" class="btn btn-primary">Save transaction</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div class="modal-overlay" id="add-account-modal" role="dialog" aria-modal="true" aria-labelledby="add-account-title">
+  <div class="modal-overlay" id="add-account-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="add-account-title">
     <div class="modal-card">
       <div class="modal-header">
         <div class="flex-align-center gap-2"><div class="modal-icon-badge"><i data-lucide="landmark" aria-hidden="true"></i></div><h3 class="modal-title" id="add-account-title">Add account</h3></div>
@@ -778,7 +676,7 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="transfer-modal" role="dialog" aria-modal="true" aria-labelledby="transfer-title">
+  <div class="modal-overlay" id="transfer-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="transfer-title">
     <div class="modal-card">
       <div class="modal-header">
         <div class="flex-align-center gap-2">
@@ -812,18 +710,18 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-ghost" id="btn-cancel-transfer-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Move funds</button>
+          <button type="submit" class="btn btn-primary">Transfer funds</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div class="modal-overlay" id="goal-modal" role="dialog" aria-modal="true" aria-labelledby="goal-title">
+  <div class="modal-overlay" id="goal-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="goal-title">
     <div class="modal-card">
       <div class="modal-header">
         <div class="flex-align-center gap-2">
           <div class="modal-icon-badge"><i data-lucide="target" aria-hidden="true"></i></div>
-          <h3 class="modal-title" id="goal-title">New milestone</h3>
+          <h3 class="modal-title" id="goal-title">Add savings goal</h3>
         </div>
         <button type="button" class="modal-close-btn" id="btn-close-goal-modal" aria-label="Close"><i data-lucide="x" aria-hidden="true"></i></button>
       </div>
@@ -849,7 +747,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-ghost" id="btn-cancel-goal-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save milestone</button>
+          <button type="submit" class="btn btn-primary">Save goal</button>
         </div>
       </form>
     </div>

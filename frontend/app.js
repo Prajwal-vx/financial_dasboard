@@ -15,31 +15,6 @@
     blush: '#73b8bd'
   };
 
-  const DEFAULT_MARKET_ASSETS = [
-    { id: 'nepse', symbol: 'NEPSE', name: 'NEPSE Index', category: 'indices', isIndex: true, priceNPR: 2842.60, changePct: 1.24, changeNPR: 34.80, dayLow: 2807.8, dayHigh: 2855.2, cap: 'Rs 4,512.4B', history: [2760, 2785, 2792, 2810, 2824, 2835, 2842.6] },
-    { id: 'sensitive', symbol: 'SENSITIVE', name: 'Sensitive (Class A)', category: 'indices', isIndex: true, priceNPR: 496.30, changePct: 0.98, changeNPR: 4.80, dayLow: 491.5, dayHigh: 498.0, cap: '—', history: [488, 490, 492, 491, 494, 495, 496.3] },
-    { id: 'banking_idx', symbol: 'BANKING', name: 'Banking sub-index', category: 'indices', isIndex: true, priceNPR: 1482.40, changePct: 1.28, changeNPR: 18.70, dayLow: 1463.7, dayHigh: 1490.5, cap: '—', history: [1440, 1452, 1458, 1465, 1472, 1478, 1482.4] },
-    { id: 'hydro_idx', symbol: 'HYDRO', name: 'Hydropower sub-index', category: 'indices', isIndex: true, priceNPR: 3248.10, changePct: 2.15, changeNPR: 68.40, dayLow: 3179.7, dayHigh: 3265.0, cap: '—', history: [3110, 3140, 3180, 3165, 3210, 3230, 3248.1] },
-    { id: 'nabil', symbol: 'NABIL', name: 'Nabil Bank', category: 'banks', isIndex: false, priceNPR: 628.00, changePct: 1.80, changeNPR: 11.10, dayLow: 616.9, dayHigh: 632.0, cap: 'Rs 169.8B', history: [608, 612, 615, 618, 622, 625, 628] },
-    { id: 'gbime', symbol: 'GBIME', name: 'Global IME Bank', category: 'banks', isIndex: false, priceNPR: 248.50, changePct: 0.65, changeNPR: 1.60, dayLow: 246.0, dayHigh: 251.0, cap: 'Rs 89.7B', history: [242, 244, 245, 247, 246, 248, 248.5] },
-    { id: 'nica', symbol: 'NICA', name: 'NIC Asia Bank', category: 'banks', isIndex: false, priceNPR: 482.00, changePct: -0.41, changeNPR: -2.00, dayLow: 480.0, dayHigh: 488.0, cap: 'Rs 71.9B', history: [490, 488, 485, 487, 486, 484, 482] },
-    { id: 'ebl', symbol: 'EBL', name: 'Everest Bank', category: 'banks', isIndex: false, priceNPR: 580.00, changePct: 1.75, changeNPR: 10.00, dayLow: 570.0, dayHigh: 585.0, cap: 'Rs 68.4B', history: [560, 565, 568, 572, 575, 578, 580] },
-    { id: 'scb', symbol: 'SCB', name: 'Standard Chartered Nepal', category: 'banks', isIndex: false, priceNPR: 615.00, changePct: 2.10, changeNPR: 12.60, dayLow: 602.4, dayHigh: 620.0, cap: 'Rs 57.8B', history: [592, 598, 602, 605, 610, 612, 615] },
-    { id: 'upper', symbol: 'UPPER', name: 'Upper Tamakoshi', category: 'hydro', isIndex: false, priceNPR: 272.00, changePct: 4.25, changeNPR: 11.10, dayLow: 260.9, dayHigh: 276.0, cap: 'Rs 57.1B', history: [248, 252, 258, 260, 265, 268, 272] },
-    { id: 'chcl', symbol: 'CHCL', name: 'Chilime Hydropower', category: 'hydro', isIndex: false, priceNPR: 524.00, changePct: 1.15, changeNPR: 5.95, dayLow: 518.0, dayHigh: 529.0, cap: 'Rs 41.8B', history: [508, 512, 515, 519, 520, 522, 524] },
-    { id: 'shpc', symbol: 'SHPC', name: 'Sanima Mai', category: 'hydro', isIndex: false, priceNPR: 348.00, changePct: 2.35, changeNPR: 8.00, dayLow: 340.0, dayHigh: 352.0, cap: 'Rs 11.5B', history: [332, 336, 340, 338, 342, 345, 348] },
-    { id: 'bpcl', symbol: 'BPCL', name: 'Butwal Power', category: 'hydro', isIndex: false, priceNPR: 385.00, changePct: 0.78, changeNPR: 3.00, dayLow: 382.0, dayHigh: 390.0, cap: 'Rs 13.1B', history: [375, 378, 380, 382, 383, 384, 385] },
-    { id: 'nric', symbol: 'NRIC', name: 'Nepal Reinsurance', category: 'insurance', isIndex: false, priceNPR: 855.00, changePct: 3.05, changeNPR: 25.30, dayLow: 830.0, dayHigh: 865.0, cap: 'Rs 110.2B', history: [810, 822, 828, 835, 842, 848, 855] },
-    { id: 'hrl', symbol: 'HRL', name: 'Himalayan Reinsurance', category: 'insurance', isIndex: false, priceNPR: 724.00, changePct: 2.45, changeNPR: 17.30, dayLow: 706.7, dayHigh: 732.0, cap: 'Rs 72.4B', history: [685, 694, 702, 710, 715, 719, 724] },
-    { id: 'nlic', symbol: 'NLIC', name: 'Nepal Life Insurance', category: 'insurance', isIndex: false, priceNPR: 685.00, changePct: 1.05, changeNPR: 7.10, dayLow: 677.9, dayHigh: 692.0, cap: 'Rs 56.2B', history: [668, 672, 675, 679, 680, 682, 685] },
-    { id: 'cbbl', symbol: 'CBBL', name: 'Chhimek Laghubitta', category: 'microfinance', isIndex: false, priceNPR: 995.00, changePct: 1.65, changeNPR: 16.15, dayLow: 978.8, dayHigh: 1005.0, cap: 'Rs 29.6B', history: [955, 965, 972, 980, 988, 990, 995] },
-    { id: 'skbbl', symbol: 'SKBBL', name: 'Sana Kisan Bikas', category: 'microfinance', isIndex: false, priceNPR: 880.00, changePct: 0.92, changeNPR: 8.00, dayLow: 872.0, dayHigh: 888.0, cap: 'Rs 28.1B', history: [858, 864, 869, 872, 875, 878, 880] },
-    { id: 'ntc', symbol: 'NTC', name: 'Nepal Telecom', category: 'others', isIndex: false, priceNPR: 892.00, changePct: 0.45, changeNPR: 4.00, dayLow: 888.0, dayHigh: 898.0, cap: 'Rs 160.5B', history: [880, 884, 885, 887, 890, 891, 892] },
-    { id: 'shivm', symbol: 'SHIVM', name: 'Shivam Cement', category: 'others', isIndex: false, priceNPR: 542.00, changePct: 5.12, changeNPR: 26.40, dayLow: 515.6, dayHigh: 550.0, cap: 'Rs 29.3B', history: [498, 506, 515, 524, 530, 536, 542] },
-    { id: 'hdl', symbol: 'HDL', name: 'Himalayan Distillery', category: 'others', isIndex: false, priceNPR: 1648.00, changePct: -1.20, changeNPR: -20.00, dayLow: 1640.0, dayHigh: 1680.0, cap: 'Rs 38.6B', history: [1690, 1680, 1675, 1668, 1660, 1655, 1648] },
-    { id: 'cit', symbol: 'CIT', name: 'Citizen Investment Trust', category: 'others', isIndex: false, priceNPR: 2360.00, changePct: 0.80, changeNPR: 18.70, dayLow: 2341.3, dayHigh: 2380.0, cap: 'Rs 125.1B', history: [2310, 2325, 2335, 2345, 2350, 2355, 2360] }
-  ];
-
   const state = {
     user: null,
     accounts: [],
@@ -50,188 +25,39 @@
     currentTheme: 'dark',
     activeTimeframe: '1Y',
     analyticsRange: 'ytd',
-    exchangeRates: {
-      NPR: { rate: 1.0, symbol: 'Rs ', code: 'NPR' }
-    },
-    metrics: {
-      netWorthNPR: 168450000.0,
-      monthlyIncomeNPR: 3450000.0,
-      monthlyExpenseNPR: 1630000.0,
-      savingsRate: 52.8,
-      healthScore: 94
-    },
-    assetAllocations: [
-      { name: 'NEPSE equities & funds', amountNPR: 87500000, color: PALETTE.brass, pct: 51.9 },
-      { name: 'Kathmandu commercial RE', amountNPR: 43200000, color: PALETTE.forest, pct: 25.6 },
-      { name: 'FDs & cash', amountNPR: 17350000, color: PALETTE.ink, pct: 10.3 },
-      { name: 'Hydropower promoter', amountNPR: 14900000, color: PALETTE.amber, pct: 8.8 },
-      { name: 'Govt. development bonds', amountNPR: 5500000, color: PALETTE.plum, pct: 3.4 }
-    ],
-    expenseCategories: [
-      {
-        id: 'housing', name: 'Housing & Rent', icon: 'home', colorClass: 'bg-housing',
-        hexColor: PALETTE.forest, spentNPR: 380000, capNPR: 420000,
-        subitems: [
-          { name: 'Baluwatar rent', amountNPR: 320000 },
-          { name: 'Society', amountNPR: 35000 },
-          { name: 'Repairs', amountNPR: 25000 }
-        ]
-      },
-      {
-        id: 'food', name: 'Food & Groceries', icon: 'utensils', colorClass: 'bg-food',
-        hexColor: PALETTE.amber, spentNPR: 165000, capNPR: 200000,
-        subitems: [
-          { name: 'Bhatbhateni', amountNPR: 85000 },
-          { name: 'Produce', amountNPR: 38000 },
-          { name: 'Dining', amountNPR: 42000 }
-        ]
-      },
-      {
-        id: 'education', name: 'Education & Tuition', icon: 'graduation-cap', colorClass: 'bg-education',
-        hexColor: PALETTE.ink, spentNPR: 145000, capNPR: 180000,
-        subitems: [
-          { name: 'Semester fees', amountNPR: 110000 },
-          { name: 'Books', amountNPR: 15000 },
-          { name: 'Courses', amountNPR: 20000 }
-        ]
-      },
-      {
-        id: 'health', name: 'Health & Medical Care', icon: 'heart-pulse', colorClass: 'bg-health',
-        hexColor: PALETTE.rose, spentNPR: 95000, capNPR: 130000,
-        subitems: [
-          { name: 'Norvic checkup', amountNPR: 45000 },
-          { name: 'Pharmacy', amountNPR: 22000 },
-          { name: 'Insurance', amountNPR: 28000 }
-        ]
-      },
-      {
-        id: 'utilities', name: 'Utilities & Bills', icon: 'zap', colorClass: 'bg-utilities',
-        hexColor: PALETTE.teal, spentNPR: 65000, capNPR: 85000,
-        subitems: [
-          { name: 'NEA', amountNPR: 28000 },
-          { name: 'WorldLink', amountNPR: 14000 },
-          { name: 'KUKL', amountNPR: 12000 },
-          { name: 'NTC', amountNPR: 11000 }
-        ]
-      },
-      {
-        id: 'transport', name: 'Transport & Fuel', icon: 'car', colorClass: 'bg-transport',
-        hexColor: PALETTE.plum, spentNPR: 85000, capNPR: 120000,
-        subitems: [
-          { name: 'Fuel', amountNPR: 48000 },
-          { name: 'Service', amountNPR: 22000 },
-          { name: 'Rides', amountNPR: 15000 }
-        ]
-      },
-      {
-        id: 'investments', name: 'NEPSE & Investments', icon: 'line-chart', colorClass: 'bg-investments',
-        hexColor: PALETTE.brass, spentNPR: 450000, capNPR: 600000,
-        subitems: [
-          { name: 'Broker 58 buys', amountNPR: 300000 },
-          { name: 'Rights', amountNPR: 100000 },
-          { name: 'SIP', amountNPR: 50000 }
-        ]
-      },
-      {
-        id: 'shopping', name: 'Shopping & Lifestyle', icon: 'shopping-bag', colorClass: 'bg-shopping',
-        hexColor: PALETTE.blush, spentNPR: 110000, capNPR: 160000,
-        subitems: [
-          { name: 'Apparel', amountNPR: 55000 },
-          { name: 'Gadgets', amountNPR: 35000 },
-          { name: 'Gym', amountNPR: 20000 }
-        ]
-      },
-      {
-        id: 'entertainment', name: 'Entertainment & Travel', icon: 'plane', colorClass: 'bg-entertainment',
-        hexColor: PALETTE.amber, spentNPR: 75000, capNPR: 110000,
-        subitems: [
-          { name: 'Nagarkot', amountNPR: 45000 },
-          { name: 'QFX', amountNPR: 12000 },
-          { name: 'Streaming', amountNPR: 18000 }
-        ]
-      },
-      {
-        id: 'family', name: 'Family & Festivals', icon: 'gift', colorClass: 'bg-family',
-        hexColor: PALETTE.forest, spentNPR: 60000, capNPR: 90000,
-        subitems: [
-          { name: 'Puja', amountNPR: 35000 },
-          { name: 'Gifts', amountNPR: 15000 },
-          { name: 'Giving', amountNPR: 10000 }
-        ]
-      }
-    ],
+    exchangeRates: { NPR: { rate: 1, symbol: 'Rs ', code: 'NPR' } },
+    metrics: { netWorthNPR: 0, monthlyIncomeNPR: 0, monthlyExpenseNPR: 0, savingsRate: 0 },
+    assetAllocations: [],
+    expenseCategories: [],
     cashflow: {
-      ytd: {
-        labels: ['Falgun', 'Chaitra', 'Baisakh', 'Jestha', 'Ashadh', 'Shrawan'],
-        inflow: [2800000, 3100000, 3250000, 2980000, 3400000, 3450000],
-        outflow: [1380000, 1420000, 1550000, 1480000, 1590000, 1630000]
-      },
-      t12: {
-        labels: ['Bhadra', 'Ashwin', 'Kartik', 'Mangsir', 'Poush', 'Magh', 'Falgun', 'Chaitra', 'Baisakh', 'Jestha', 'Ashadh', 'Shrawan'],
-        inflow: [2400000, 2550000, 2600000, 2700000, 2850000, 2900000, 2800000, 3100000, 3250000, 2980000, 3400000, 3450000],
-        outflow: [1200000, 1250000, 1280000, 1310000, 1350000, 1360000, 1380000, 1420000, 1550000, 1480000, 1590000, 1630000]
-      }
+      ytd: { labels: [], inflow: [], outflow: [] },
+      t12: { labels: [], inflow: [], outflow: [] }
     },
-    timeframeData: {
-      '1W': {
-        labels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-        values: [166500000, 166900000, 167400000, 167100000, 167900000, 168200000, 168450000]
-      },
-      '1M': {
-        labels: ['W1', 'W2', 'W3', 'W4'],
-        values: [163800000, 165200000, 166900000, 168450000]
-      },
-      '6M': {
-        labels: ['Falgun', 'Chaitra', 'Baisakh', 'Jestha', 'Ashadh', 'Shrawan'],
-        values: [149000000, 153500000, 158000000, 162200000, 165800000, 168450000]
-      },
-      '1Y': {
-        labels: ['Bhadra', 'Ashwin', 'Kartik', 'Mangsir', 'Poush', 'Magh', 'Falgun', 'Chaitra', 'Baisakh', 'Jestha', 'Ashadh', 'Shrawan'],
-        values: [132000000, 136000000, 139500000, 143000000, 147500000, 151000000, 155000000, 159000000, 162500000, 164500000, 166800000, 168450000]
-      },
-      ALL: {
-        labels: ['2079', '2080', '2081', '2082', '2083'],
-        values: [72000000, 96000000, 122000000, 145000000, 168450000]
-      }
-    },
-    marketAssets: DEFAULT_MARKET_ASSETS.map((a) => Object.assign({}, a, { history: a.history.slice() })),
-    transactions: [
-      { id: 'tx-001', date: '2026-08-14', desc: 'Baluwatar rent & society', category: 'Housing & Rent', account: 'Nabil Bank Direct (...4819)', amountNPR: 320000.00, type: 'debit', status: 'Completed' },
-      { id: 'tx-002', date: '2026-08-13', desc: 'Bhatbhateni groceries', category: 'Food & Groceries', account: 'NIC Asia Platinum (...1004)', amountNPR: 85000.00, type: 'debit', status: 'Completed' },
-      { id: 'tx-003', date: '2026-08-12', desc: 'Kathmandu University semester', category: 'Education & Tuition', account: 'Global IME Account (...9201)', amountNPR: 110000.00, type: 'debit', status: 'Completed' },
-      { id: 'tx-004', date: '2026-08-11', desc: 'Norvic comprehensive checkup', category: 'Health & Medical Care', account: 'NIC Asia Platinum (...1004)', amountNPR: 45000.00, type: 'debit', status: 'Completed' },
-      { id: 'tx-005', date: '2026-08-10', desc: 'NEA bill & EV charging', category: 'Utilities & Bills', account: 'Nabil Bank Direct (...4819)', amountNPR: 28000.00, type: 'debit', status: 'Completed' },
-      { id: 'tx-006', date: '2026-08-09', desc: 'Fuel and servicing', category: 'Transport & Fuel', account: 'NIC Asia Platinum (...1004)', amountNPR: 48000.00, type: 'debit', status: 'Completed' },
-      { id: 'tx-007', date: '2026-08-08', desc: 'TMS buys UPPER, HRL, NABIL', category: 'NEPSE & Investments', account: 'Nabil Bank Direct (...4819)', amountNPR: 300000.00, type: 'debit', status: 'Completed' },
-      { id: 'tx-008', date: '2026-08-07', desc: 'Clothing and gym', category: 'Shopping & Lifestyle', account: 'NIC Asia Platinum (...1004)', amountNPR: 55000.00, type: 'debit', status: 'Completed' },
-      { id: 'tx-009', date: '2026-08-06', desc: 'Nagarkot weekend', category: 'Entertainment & Travel', account: 'NIC Asia Platinum (...1004)', amountNPR: 45000.00, type: 'debit', status: 'Completed' },
-      { id: 'tx-010', date: '2026-08-05', desc: 'Festival puja and gifts', category: 'Family & Festivals', account: 'Nabil Bank Direct (...4819)', amountNPR: 35000.00, type: 'debit', status: 'Completed' },
-      { id: 'tx-011', date: '2026-08-04', desc: 'NABIL cash dividend', category: 'Income', account: 'Nabil Bank Direct (...4819)', amountNPR: 68500.00, type: 'credit', status: 'Completed' },
-      { id: 'tx-012', date: '2026-08-03', desc: 'Consulting retainer', category: 'Income', account: 'Global IME Account (...9201)', amountNPR: 2450000.00, type: 'credit', status: 'Completed' },
-      { id: 'tx-013', date: '2026-08-02', desc: 'Commercial rent yield', category: 'Income', account: 'Nabil Bank Direct (...4819)', amountNPR: 750000.00, type: 'credit', status: 'Completed' },
-      { id: 'tx-014', date: '2026-08-01', desc: 'NTC dividend', category: 'Income', account: 'Nabil Bank Direct (...4819)', amountNPR: 142000.00, type: 'credit', status: 'Completed' }
-    ],
-    goals: [
-      { id: 'g1', title: 'NEPSE blue-chip sleeve', targetNPR: 120000000, currentNPR: 87500000, date: '2026-12-31', color: 'emerald' },
-      { id: 'g2', title: 'Pokhara lakeside land', targetNPR: 35000000, currentNPR: 24500000, date: '2027-06-30', color: 'indigo' },
-      { id: 'g3', title: 'Hydro promoter pool', targetNPR: 20000000, currentNPR: 14900000, date: '2027-01-15', color: 'amber' },
-      { id: 'g4', title: 'Education trust', targetNPR: 15000000, currentNPR: 9500000, date: '2028-09-01', color: 'emerald' }
-    ],
+    timeframeData: Object.fromEntries(['1W', '1M', '6M', '1Y', 'ALL'].map((key) => [key, { labels: [], values: [] }])),
+    marketAssets: [],
+    transactions: [],
+    goals: [],
     txPagination: { currentPage: 1, pageSize: 8 },
     txFilters: { search: '', category: 'all', type: 'all', status: 'all' },
     marketSearch: '',
     marketCategory: 'all'
   };
 
-  clearDemoState();
-
   let portfolioChartInstance = null;
   let assetDonutChartInstance = null;
   let cashflowChartInstance = null;
   let expenseCatChartInstance = null;
-  let projectionChartInstance = null;
+  let lastModalTrigger = null;
   let tickTimer = null;
   let marketTickTimer = null;
+  let ledgerLoadPromise = null;
+  let marketLoadInFlight = false;
+  let ledgerChannel = null;
+  try {
+    if ('BroadcastChannel' in window) ledgerChannel = new BroadcastChannel('finsight-ledger-updates');
+  } catch (error) {
+    ledgerChannel = null;
+  }
 
   function apiRequest(path, options) {
     const requestOptions = Object.assign({ credentials: 'same-origin' }, options || {});
@@ -260,18 +86,99 @@
     }
   }
 
-  function clearDemoState() {
-    state.metrics = { netWorthNPR: 0, monthlyIncomeNPR: 0, monthlyExpenseNPR: 0, savingsRate: 0, healthScore: 0 };
-    state.assetAllocations = [];
-    state.expenseCategories = [];
-    state.transactions = [];
-    state.goals = [];
-    state.marketAssets = [];
-    state.cashflow = { ytd: { labels: [], inflow: [], outflow: [] }, t12: { labels: [], inflow: [], outflow: [] } };
-    state.timeframeData = Object.fromEntries(['1W', '1M', '6M', '1Y', 'ALL'].map((key) => [key, { labels: [], values: [] }]));
+  function buildNetActivityHistory(transactions) {
+    const posted = transactions.filter((transaction) =>
+      transaction.status === 'Completed' && (transaction.type === 'credit' || transaction.type === 'debit')
+    );
+    const now = new Date();
+    const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const todayKey = today.toISOString().slice(0, 10);
+    const monthStart = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+    const cashflowRanges = {
+      ytd: new Date(Date.UTC(today.getUTCFullYear(), 0, 1)),
+      t12: new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 11, 1))
+    };
+    Object.entries(cashflowRanges).forEach(([range, start]) => {
+      const months = [];
+      const cursor = new Date(start);
+      while (cursor <= monthStart) {
+        months.push(cursor.toISOString().slice(0, 7));
+        cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+      }
+      const inflow = Array(months.length).fill(0);
+      const outflow = Array(months.length).fill(0);
+      const indexes = new Map(months.map((month, index) => [month, index]));
+      posted.forEach((transaction) => {
+        const index = indexes.get(transaction.date.slice(0, 7));
+        if (index === undefined) return;
+        if (transaction.type === 'credit') inflow[index] += transaction.amountNPR;
+        else outflow[index] += transaction.amountNPR;
+      });
+      state.cashflow[range] = {
+        labels: months.map((month) => new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`))),
+        inflow,
+        outflow
+      };
+    });
+    const firstPostedDate = posted.reduce((earliest, transaction) =>
+      !earliest || transaction.date < earliest ? transaction.date : earliest, '');
+
+    const dailyDays = { '1W': 7, '1M': 30 };
+    const monthlyPeriods = { '6M': 6, '1Y': 12 };
+    const nextHistory = {};
+    for (const timeframe of ['1W', '1M', '6M', '1Y', 'ALL']) {
+      const useMonths = timeframe === 'ALL' || timeframe in monthlyPeriods;
+      const firstMonth = firstPostedDate ? firstPostedDate.slice(0, 7) : todayKey.slice(0, 7);
+      let start;
+      if (timeframe === 'ALL') {
+        const earliestMonth = firstMonth.split('-').map(Number);
+        start = new Date(Date.UTC(earliestMonth[0], earliestMonth[1] - 1, 1));
+        const longestWindow = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 119, 1));
+        if (start < longestWindow) start = longestWindow;
+      } else if (useMonths) {
+        const count = monthlyPeriods[timeframe];
+        start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - count + 1, 1));
+      } else {
+        const count = dailyDays[timeframe];
+        start = new Date(today);
+        start.setUTCDate(start.getUTCDate() - count + 1);
+      }
+
+      const keys = [];
+      const cursor = new Date(start);
+      while (cursor <= today) {
+        keys.push(useMonths ? cursor.toISOString().slice(0, 7) : cursor.toISOString().slice(0, 10));
+        if (useMonths) cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+        else cursor.setUTCDate(cursor.getUTCDate() + 1);
+      }
+      const indexByKey = new Map(keys.map((key, index) => [key, index]));
+      const deltas = Array(keys.length).fill(0);
+      posted.forEach((transaction) => {
+        const key = useMonths ? transaction.date.slice(0, 7) : transaction.date;
+        const index = indexByKey.get(key);
+        if (index !== undefined) deltas[index] += transaction.type === 'credit' ? transaction.amountNPR : -transaction.amountNPR;
+      });
+      let cumulative = 0;
+      const values = deltas.map((delta) => {
+        cumulative += delta;
+        return cumulative;
+      });
+      const labels = keys.map((key) => {
+        const date = new Date(`${key}${useMonths ? '-01' : ''}T00:00:00Z`);
+        return new Intl.DateTimeFormat('en', useMonths
+          ? { month: 'short', year: timeframe === 'ALL' ? '2-digit' : undefined, timeZone: 'UTC' }
+          : { weekday: 'short', day: 'numeric', timeZone: 'UTC' }
+        ).format(date);
+      });
+      nextHistory[timeframe] = { labels, values, hasActivity: deltas.some((delta) => delta !== 0) };
+    }
+    state.timeframeData = nextHistory;
   }
 
+
   async function loadMarketData() {
+    if (marketLoadInFlight) return;
+    marketLoadInFlight = true;
     try {
       const assets = await apiRequest('/api/market');
       if (Array.isArray(assets) && assets.length) {
@@ -280,22 +187,48 @@
           history: Array.isArray(asset.history) && asset.history.length ? asset.history.slice() : [Number(asset.priceNPR) || 0]
         }));
         const marketStatus = document.getElementById('market-feed-status');
+        const marketFreshness = document.getElementById('market-freshness');
         if (marketStatus) {
           const asset = assets[0];
           const sourceTime = asset.sourceTimestamp ? `as of ${asset.sourceTimestamp} NPT` : 'source time unavailable';
           const fetchedTime = asset.fetchedAt ? ` · checked ${new Date(asset.fetchedAt).toLocaleTimeString()}` : '';
           marketStatus.textContent = `${asset.marketStatus || 'Market status unavailable'} · ${sourceTime}${fetchedTime}`;
         }
+        if (marketFreshness) {
+          marketFreshness.textContent = asset.fetchedAt
+            ? `Updated ${new Date(asset.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`
+            : 'Market data updated';
+          marketFreshness.dataset.state = 'fresh';
+        }
         renderMiniMarketTable();
         renderFullMarketTable();
+      } else {
+        throw new Error('Market source returned no securities');
       }
     } catch (error) {
       const marketStatus = document.getElementById('market-feed-status');
       if (marketStatus) marketStatus.textContent = 'Market feed unavailable · retrying';
+      const marketFreshness = document.getElementById('market-freshness');
+      if (marketFreshness) {
+        marketFreshness.textContent = 'Market data unavailable';
+        marketFreshness.dataset.state = 'stale';
+      }
+      renderMiniMarketTable();
+      renderFullMarketTable();
+    } finally {
+      marketLoadInFlight = false;
     }
   }
 
-  async function loadLiveLedger() {
+  function loadLiveLedger() {
+    if (ledgerLoadPromise) return ledgerLoadPromise;
+    ledgerLoadPromise = loadLiveLedgerData().finally(() => {
+      ledgerLoadPromise = null;
+    });
+    return ledgerLoadPromise;
+  }
+
+  async function loadLiveLedgerData() {
     const [summary, accounts, categories, transactions] = await Promise.all([
       apiRequest('/api/summary'), apiRequest('/api/accounts'), apiRequest('/api/categories'),
       loadAllTransactions()
@@ -316,6 +249,7 @@
       type: transaction.type === 'income' ? 'credit' : transaction.type === 'expense' ? 'debit' : 'transfer',
       status: transaction.status === 'posted' ? 'Completed' : 'Pending'
     }));
+    buildNetActivityHistory(state.transactions);
     state.metrics.netWorthNPR = Number(summary.account_balance);
     state.metrics.monthlyIncomeNPR = Number(summary.monthly_income);
     state.metrics.monthlyExpenseNPR = Number(summary.monthly_expense);
@@ -325,9 +259,12 @@
     state.transactions.filter((tx) => tx.type === 'debit' && tx.status === 'Completed' && tx.date.startsWith(month)).forEach((tx) => {
       spendingByCategory.set(tx.category, (spendingByCategory.get(tx.category) || 0) + tx.amountNPR);
     });
-    state.expenseCategories = Array.from(spendingByCategory, ([name, spentNPR]) => ({
-      id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, icon: 'receipt',
-      colorClass: 'bg-food', hexColor: PALETTE.teal, spentNPR, capNPR: 0, subitems: []
+    const savedBudgets = loadPersistedBudgets();
+    state.expenseCategories = state.categories.filter((category) => category.type === 'expense').map((category, index) => ({
+      id: String(category.id), name: category.name, icon: 'receipt',
+      colorClass: 'bg-food', hexColor: [PALETTE.teal, PALETTE.forest, PALETTE.amber, PALETTE.ink][index % 4],
+      spentNPR: spendingByCategory.get(category.name) || 0,
+      capNPR: Math.max(0, Number(savedBudgets[category.name]) || 0), subitems: []
     }));
     const positiveAccounts = accounts.filter((account) => Number(account.current_balance) > 0);
     const positiveTotal = positiveAccounts.reduce((sum, account) => sum + Number(account.current_balance), 0);
@@ -340,7 +277,11 @@
     populateLedgerOptions();
     state.lastSyncedAt = new Date();
     const syncStatus = document.getElementById('sync-status');
-    if (syncStatus) syncStatus.textContent = `Ledger synced ${state.lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    if (syncStatus) {
+      syncStatus.textContent = `Updated ${state.lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+      syncStatus.parentElement?.setAttribute('data-state', 'fresh');
+      syncStatus.parentElement?.removeAttribute('aria-busy');
+    }
     updateKpiCards();
     renderRecentTransactions();
     renderFullTransactionsTable();
@@ -439,6 +380,22 @@
     } catch (e) {}
   }
 
+  function loadPersistedBudgets() {
+    const userId = state.user?.id || 'default';
+    try {
+      const raw = readBrowserStorage('localStorage', `finsight_budgets_${userId}`);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function savePersistedBudgets(budgets) {
+    const userId = state.user?.id || 'default';
+    writeBrowserStorage('localStorage', `finsight_budgets_${userId}`, JSON.stringify(budgets));
+  }
+
   function initialsFromName(name) {
     const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
     if (!parts.length) return '?';
@@ -456,14 +413,15 @@
       if (nameEl) nameEl.textContent = 'Signed out';
       if (emailEl) emailEl.textContent = '';
       if (avatarEl) avatarEl.textContent = '—';
-      if (greetEl) greetEl.textContent = 'Your finances, grounded in your ledger.';
+      if (greetEl) greetEl.textContent = 'Your financial snapshot, all in one place.';
       return;
     }
     if (nameEl) nameEl.textContent = user.name;
     if (emailEl) emailEl.textContent = user.email;
     if (avatarEl) avatarEl.textContent = initialsFromName(user.name);
     if (greetEl) {
-      greetEl.textContent = `${user.name} · ${user.email} · ${user.currency} workspace`;
+      const firstName = String(user.name || '').trim().split(/\s+/)[0];
+      greetEl.textContent = firstName ? `Welcome back, ${firstName}. Here’s your financial snapshot.` : 'Here’s your financial snapshot.';
     }
   }
 
@@ -584,9 +542,7 @@
     const expenseEl = document.getElementById('kpi-expense-val');
     const savingsEl = document.getElementById('kpi-savings-val');
     const donutTotalEl = document.getElementById('donut-center-total');
-    const healthBadge = document.getElementById('health-score-badge');
-    const healthBar = document.getElementById('health-progress-bar');
-    const healthWrap = document.getElementById('health-progress-wrap');
+    const accountCount = document.getElementById('account-count-badge');
     const overviewOutflowBadge = document.getElementById('overview-outflow-badge');
     const budgetBadge = document.getElementById('budget-total-spend-badge');
     const budgetStatus = document.getElementById('overall-budget-status');
@@ -596,9 +552,7 @@
     if (expenseEl) expenseEl.textContent = formatCurrency(state.metrics.monthlyExpenseNPR);
     if (savingsEl) savingsEl.textContent = `${state.metrics.savingsRate}%`;
     if (donutTotalEl) donutTotalEl.textContent = formatCurrency(state.metrics.netWorthNPR);
-    if (healthBadge) healthBadge.textContent = 'Live';
-    if (healthBar) healthBar.style.width = '100%';
-    if (healthWrap) healthWrap.setAttribute('aria-valuenow', '100');
+    if (accountCount) accountCount.textContent = String(state.accounts.length);
     if (overviewOutflowBadge) overviewOutflowBadge.textContent = `Outflow ${formatCurrency(totalOutflow)}`;
 
     const totalCap = state.expenseCategories.reduce((s, c) => s + c.capNPR, 0);
@@ -780,19 +734,11 @@
           </td>
           <td class="tabular text-muted">${range}</td>
           <td class="tabular">${Number(asset.volume || 0).toLocaleString('en-US')}</td>
-          <td>
-            <button type="button" class="btn btn-sm btn-outline btn-trade" data-symbol="${escapeHtml(asset.symbol)}">Note</button>
-          </td>
         </tr>
       `;
     }).join('');
 
     refreshIcons(tbody);
-    tbody.querySelectorAll('.btn-trade').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        showToast(`Demo only — no order sent for ${btn.dataset.symbol}`, 'info');
-      });
-    });
   }
 
   function renderRecentTransactions() {
@@ -811,7 +757,7 @@
           <td><span class="badge ${tx.status === 'Completed' ? 'badge-success' : 'badge-warning'}">${escapeHtml(tx.status)}</span></td>
         </tr>
       `;
-    }).join('') : '<tr><td colspan="5" class="text-muted">No transactions yet. Add an entry to start your ledger.</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="text-muted">No transactions yet. Add a transaction to get started.</td></tr>';
   }
 
   function renderFullTransactionsTable() {
@@ -859,7 +805,7 @@
           <td class="tabular font-bold ${isCredit ? 'text-emerald' : ''}">${isTransfer ? '↔ ' : isCredit ? '+' : '-'}${formatCurrency(tx.amountNPR)}</td>
           <td><span class="badge ${tx.status === 'Completed' ? 'badge-success' : 'badge-warning'}">${escapeHtml(tx.status)}</span></td>
           <td>
-            <button type="button" class="icon-btn-ghost btn-delete-tx" data-id="${escapeHtml(tx.id)}" aria-label="Remove entry">
+            <button type="button" class="icon-btn-ghost btn-delete-tx" data-id="${escapeHtml(tx.id)}" aria-label="Delete transaction">
               <i data-lucide="trash-2"></i>
             </button>
           </td>
@@ -884,10 +830,13 @@
     refreshIcons(tbody);
     tbody.querySelectorAll('.btn-delete-tx').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (!window.confirm('Remove this entry from your ledger? The record will remain in the audit history.')) return;
+        if (!window.confirm('Delete this transaction? It will no longer appear in your ledger.')) return;
         apiRequest(`/api/transactions/${btn.dataset.id}`, { method: 'DELETE' })
-          .then(() => loadLiveLedger())
-          .then(() => showToast('Entry removed and balances recalculated', 'info'))
+          .then(() => {
+            notifyOtherTabs();
+            return loadLiveLedger();
+          })
+          .then(() => showToast('Transaction deleted', 'info'))
           .catch((error) => showToast(error.message, 'warning'));
       });
     });
@@ -930,25 +879,50 @@
 
     const detailedBudgetGrid = document.getElementById('detailed-budget-container');
     if (detailedBudgetGrid) {
-      const configuredBudgets = state.expenseCategories.filter((b) => b.capNPR > 0);
-      detailedBudgetGrid.innerHTML = configuredBudgets.length ? configuredBudgets.map((b) => {
-        const pct = Math.min(100, Math.round((b.spentNPR / b.capNPR) * 100));
+      detailedBudgetGrid.innerHTML = state.expenseCategories.length ? state.expenseCategories.map((b) => {
+        const pct = b.capNPR ? Math.min(100, Math.round((b.spentNPR / b.capNPR) * 100)) : 0;
         const remaining = b.capNPR - b.spentNPR;
         return `
           <div class="detailed-budget-card">
             <div class="detailed-budget-top">
               <span class="budget-cat-name">${escapeHtml(b.name)}</span>
-              <span class="badge ${pct > 85 ? 'badge-warning' : 'badge-success'}">${pct}%</span>
+              <span class="badge ${!b.capNPR ? 'badge-accent' : pct >= 85 ? 'badge-warning' : 'badge-success'}">${b.capNPR ? `${pct}% used` : 'No budget'}</span>
             </div>
             <div class="tabular font-bold" style="font-size:1.1rem">
               ${formatCurrency(b.spentNPR)}
-              <span class="text-muted" style="font-size:0.8rem;font-weight:400"> / ${formatCurrency(b.capNPR)}</span>
+              <span class="text-muted" style="font-size:0.8rem;font-weight:400"> spent${b.capNPR ? ` / ${formatCurrency(b.capNPR)}` : ''}</span>
             </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${b.hexColor}"></div></div>
-            <span class="text-muted" style="font-size:12px">${remaining >= 0 ? formatCurrency(remaining) + ' left' : 'Over by ' + formatCurrency(Math.abs(remaining))}</span>
+            <div class="progress-track"><div class="progress-fill" style="width:${b.capNPR ? pct : 0}%;background:${b.hexColor}"></div></div>
+            <label class="budget-cap-label" for="budget-cap-${escapeHtml(b.id)}">Monthly budget (NPR)</label>
+            <div class="budget-cap-controls">
+              <input id="budget-cap-${escapeHtml(b.id)}" type="number" min="0" step="100" inputmode="decimal" value="${b.capNPR || ''}" placeholder="Set amount" aria-label="Monthly budget for ${escapeHtml(b.name)}">
+              <button type="button" class="btn btn-sm btn-outline" data-save-budget="${escapeHtml(b.name)}">Save</button>
+            </div>
+            <span class="text-muted budget-cap-note" aria-live="polite">${b.capNPR ? (remaining >= 0 ? formatCurrency(remaining) + ' remaining' : 'Over by ' + formatCurrency(Math.abs(remaining))) : 'Set a budget to track this category.'}</span>
           </div>
         `;
-      }).join('') : '<p class="empty-hint">Budget caps are not available in this release.</p>';
+      }).join('') : '<p class="empty-hint">Add an expense category to start setting monthly caps.</p>';
+      detailedBudgetGrid.querySelectorAll('[data-save-budget]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const categoryName = button.dataset.saveBudget;
+          const category = state.expenseCategories.find((item) => item.name === categoryName);
+          const input = category && detailedBudgetGrid.querySelector(`#budget-cap-${CSS.escape(category.id)}`);
+          const amount = input?.value === '' ? 0 : Number(input?.value);
+          if (!input || !Number.isFinite(amount) || amount < 0) {
+            showToast('Enter a valid budget of zero or more.', 'error');
+            input?.focus();
+            return;
+          }
+          const budgets = loadPersistedBudgets();
+          if (amount === 0) delete budgets[categoryName];
+          else budgets[categoryName] = amount;
+          savePersistedBudgets(budgets);
+          state.expenseCategories = state.expenseCategories.map((item) => item.name === categoryName ? { ...item, capNPR: amount } : item);
+          renderGoalsAndBudgets();
+          updateKpiCards();
+          showToast(amount ? 'Monthly budget saved.' : 'Monthly budget removed.', 'success');
+        });
+      });
     }
 
     const goalsCardGrid = document.getElementById('goals-card-grid');
@@ -969,7 +943,7 @@
             <div class="progress-track"><div class="progress-fill ${goal.color}" style="width:${pct}%"></div></div>
           </div>
         `;
-      }).join('') : '<p class="empty-hint">Create a milestone to track a savings target.</p>';
+      }).join('') : '<p class="empty-hint">No savings goals yet. Add a goal to start tracking progress.</p>';
     }
   }
 
@@ -1001,15 +975,22 @@
     }
   }
 
+  function chartAnimationOptions() {
+    return {
+      duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 520,
+      easing: 'easeOutQuart'
+    };
+  }
+
   function initPortfolioChart() {
     const ctx = document.getElementById('portfolioChart');
     if (!ctx || !window.Chart) return;
     if (portfolioChartInstance) portfolioChartInstance.destroy();
     const tc = getThemeColors();
     const activeData = state.timeframeData[state.activeTimeframe];
-    if (!activeData.values.length) {
+    if (!activeData.values.length || !activeData.hasActivity) {
       portfolioChartInstance = null;
-      setChartEmptyState(ctx, 'Balance history is not available yet. Current balances use your accounts and posted transactions.');
+      setChartEmptyState(ctx, 'No posted income or expenses in this period yet. Transfers are excluded.');
       return;
     }
     setChartEmptyState(ctx, '');
@@ -1024,7 +1005,7 @@
       data: {
         labels: activeData.labels,
         datasets: [{
-          label: 'Mark',
+          label: 'Net activity',
           data: convertedValues,
           borderColor: PALETTE.brass,
           borderWidth: 2,
@@ -1040,6 +1021,7 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: chartAnimationOptions(),
         plugins: {
           legend: { display: false },
           tooltip: {
@@ -1106,6 +1088,7 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: chartAnimationOptions(),
         cutout: '74%',
         plugins: {
           legend: { display: false },
@@ -1129,12 +1112,15 @@
     if (!window.Chart) return;
     const tc = getThemeColors();
     const cfCtx = document.getElementById('cashflowChart');
+    const cashflowSubtitle = document.getElementById('cashflow-chart-subtitle');
+    if (cashflowSubtitle) cashflowSubtitle.textContent = state.analyticsRange === 't12' ? 'Trailing 12 months' : 'Year to date';
     if (cfCtx) {
       if (cashflowChartInstance) cashflowChartInstance.destroy();
       const pack = state.cashflow[state.analyticsRange] || state.cashflow.ytd;
-      if (!pack.labels.length) {
+      const hasCashflow = pack.inflow.some((value) => value !== 0) || pack.outflow.some((value) => value !== 0);
+      if (!pack.labels.length || !hasCashflow) {
         cashflowChartInstance = null;
-        setChartEmptyState(cfCtx, 'Cash-flow history is not available yet. Current-month totals are shown above.');
+        setChartEmptyState(cfCtx, 'No posted income or expenses in this period yet.');
       } else {
         setChartEmptyState(cfCtx, '');
       const curr = state.exchangeRates[state.currentCurrency].rate;
@@ -1150,6 +1136,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: chartAnimationOptions(),
           plugins: {
             legend: { labels: { color: tc.textColor, font: { family: 'IBM Plex Sans', size: 12 } } },
             tooltip: { backgroundColor: tc.tooltipBg, titleColor: tc.tooltipText, bodyColor: tc.tooltipText }
@@ -1176,7 +1163,8 @@
     const expCatCtx = document.getElementById('expenseCategoryChart');
     if (expCatCtx) {
       if (expenseCatChartInstance) expenseCatChartInstance.destroy();
-      if (!state.expenseCategories.length) {
+      const activeExpenseCategories = state.expenseCategories.filter((category) => category.spentNPR > 0);
+      if (!activeExpenseCategories.length) {
         expenseCatChartInstance = null;
         setChartEmptyState(expCatCtx, 'No posted expenses in this month yet.');
       } else {
@@ -1184,10 +1172,10 @@
       expenseCatChartInstance = new Chart(expCatCtx, {
         type: 'doughnut',
         data: {
-          labels: state.expenseCategories.map((c) => c.name),
+          labels: activeExpenseCategories.map((c) => c.name),
           datasets: [{
-            data: state.expenseCategories.map((c) => c.spentNPR * state.exchangeRates[state.currentCurrency].rate),
-            backgroundColor: state.expenseCategories.map((c) => c.hexColor),
+            data: activeExpenseCategories.map((c) => c.spentNPR * state.exchangeRates[state.currentCurrency].rate),
+            backgroundColor: activeExpenseCategories.map((c) => c.hexColor),
             borderColor: tc.cardBg,
             borderWidth: 2
           }]
@@ -1195,6 +1183,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: chartAnimationOptions(),
           plugins: {
             legend: { position: 'right', labels: { color: tc.textColor, font: { size: 10 }, boxWidth: 10 } },
             tooltip: {
@@ -1208,12 +1197,7 @@
       }
     }
 
-    const projCtx = document.getElementById('projectionChart');
-    if (projCtx) {
-      if (projectionChartInstance) projectionChartInstance.destroy();
-      projectionChartInstance = null;
-      setChartEmptyState(projCtx, 'No scenario estimate is available yet.');
-    }
+
   }
 
   function refreshAllCharts() {
@@ -1222,68 +1206,65 @@
     if (state.currentView === 'analytics') initAnalyticsCharts();
   }
 
-  function applyTick(asset) {
-    const tickSizes = [0.2, 0.5, 1, 1.5, 2, 3];
-    let deltaNPR;
-    if (asset.isIndex) {
-      const deltaPct = Math.random() * 0.4 - 0.18;
-      deltaNPR = asset.priceNPR * (deltaPct / 100);
-    } else {
-      const chosenTick = tickSizes[Math.floor(Math.random() * tickSizes.length)];
-      let direction = Math.random() > 0.44 ? 1 : -1;
-      if (asset.changePct > 9.5 && direction > 0) direction = -1;
-      if (asset.changePct < -9.5 && direction < 0) direction = 1;
-      deltaNPR = chosenTick * direction;
-    }
-
-    asset.priceNPR = Math.max(asset.isIndex ? 50 : 10, asset.priceNPR + deltaNPR);
-    asset.changeNPR += deltaNPR;
-    const open = asset.priceNPR - asset.changeNPR;
-    asset.changePct = open ? (asset.changeNPR / open) * 100 : 0;
-    if (asset.priceNPR < asset.dayLow) asset.dayLow = asset.priceNPR;
-    if (asset.priceNPR > asset.dayHigh) asset.dayHigh = asset.priceNPR;
-    asset.history.push(asset.priceNPR);
-    if (asset.history.length > 12) asset.history.shift();
-    return deltaNPR;
-  }
-
-  function patchTickerCell(asset, deltaNPR) {
-    const miniPrice = document.getElementById(`ticker-price-${asset.id}`);
-    const miniPct = document.getElementById(`ticker-pct-${asset.id}`);
-    const fullPrice = document.getElementById(`full-price-${asset.id}`);
-    const fullPct = document.getElementById(`full-pct-${asset.id}`);
-    const isPos = asset.changePct >= 0;
-    const sign = isPos ? '+' : '';
-    const flash = deltaNPR >= 0 ? 'price-flash-green' : 'price-flash-red';
-
-    if (miniPrice) {
-      miniPrice.textContent = formatAssetPrice(asset);
-      miniPrice.className = `price tabular ${flash}`;
-      setTimeout(() => { miniPrice.className = 'price tabular'; }, 650);
-    }
-    if (miniPct) {
-      miniPct.className = `trend-badge ${isPos ? 'positive' : 'negative'}`;
-      miniPct.innerHTML = `<i data-lucide="${isPos ? 'trending-up' : 'trending-down'}"></i> ${sign}${asset.changePct.toFixed(2)}%`;
-      refreshIcons(miniPct);
-    }
-    if (fullPrice) {
-      fullPrice.textContent = formatAssetPrice(asset);
-      fullPrice.className = `price tabular font-bold ${flash}`;
-      setTimeout(() => { fullPrice.className = 'price tabular font-bold'; }, 650);
-    }
-    if (fullPct) {
-      fullPct.className = `trend-badge ${isPos ? 'positive' : 'negative'}`;
-      fullPct.innerHTML = `<i data-lucide="${isPos ? 'trending-up' : 'trending-down'}"></i> ${sign}${asset.changePct.toFixed(2)}%`;
-      refreshIcons(fullPct);
-    }
-  }
-
   function startLiveMarketFeed() {
     if (marketTickTimer) clearInterval(marketTickTimer);
     marketTickTimer = setInterval(() => {
       if (document.visibilityState !== 'visible') return;
       loadMarketData().catch(() => {});
-    }, 30000);
+    }, 15000);
+  }
+
+  function handleLedgerRefreshFailure(error) {
+    if (error?.status === 401) {
+      if (tickTimer) {
+        clearInterval(tickTimer);
+        tickTimer = null;
+      }
+      stopLiveMarketFeed();
+      showAuth();
+      return;
+    }
+    const status = document.getElementById('sync-status');
+    if (status) {
+      const offline = navigator.onLine === false;
+      status.textContent = offline ? 'Offline · showing last update' : 'Update failed · retrying';
+      status.parentElement?.setAttribute('data-state', offline ? 'offline' : 'stale');
+      status.parentElement?.removeAttribute('aria-busy');
+    }
+  }
+
+  async function refreshDataNow() {
+    if (document.visibilityState !== 'visible' || !state.user) return;
+    const status = document.getElementById('sync-status');
+    const refreshButton = document.getElementById('btn-refresh-data');
+    if (refreshButton) {
+      refreshButton.disabled = true;
+      refreshButton.classList.add('is-refreshing');
+      refreshButton.setAttribute('aria-busy', 'true');
+    }
+    if (status) {
+      status.textContent = 'Checking for updates…';
+      status.parentElement?.setAttribute('data-state', 'updating');
+    }
+    try {
+      await Promise.all([loadLiveLedger(), loadMarketData()]);
+    } catch (error) {
+      handleLedgerRefreshFailure(error);
+    } finally {
+      if (refreshButton) {
+        refreshButton.disabled = false;
+        refreshButton.classList.remove('is-refreshing');
+        refreshButton.removeAttribute('aria-busy');
+      }
+    }
+  }
+
+  function notifyOtherTabs() {
+    if (ledgerChannel) {
+      ledgerChannel.postMessage({ type: 'ledger-changed' });
+      return;
+    }
+    writeBrowserStorage('localStorage', 'finsight_ledger_updated', String(Date.now()));
   }
 
   function stopLiveMarketFeed() {
@@ -1324,17 +1305,25 @@
   function openModal(modalId) {
     const modal = document.getElementById(modalId);
     if (!modal) return;
+    lastModalTrigger = document.activeElement;
     modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
     const first = modal.querySelector('input, select, button');
     if (first) first.focus();
   }
 
   function closeModal(modalId) {
-    document.getElementById(modalId)?.classList.remove('active');
+    const modal = document.getElementById(modalId);
+    if (!modal?.classList.contains('active')) return;
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+    if (lastModalTrigger?.isConnected) lastModalTrigger.focus();
+    lastModalTrigger = null;
   }
 
   function closeAllModals() {
-    document.querySelectorAll('.modal-overlay.active').forEach((m) => m.classList.remove('active'));
+    const modal = document.querySelector('.modal-overlay.active');
+    if (modal) closeModal(modal.id);
   }
 
   function setupAuthListeners() {
@@ -1419,40 +1408,60 @@
   }
 
   async function enterApp() {
+    showApp();
     try {
-      showApp();
-      await loadLiveLedger();
-      await loadMarketData();
-      refreshIcons();
-      animateKpiCards();
-      renderMiniMarketTable();
-      renderFullMarketTable();
-      startLiveMarketFeed();
-      whenChartReady(() => {
-        initPortfolioChart();
-        initAssetDonutChart();
-      });
-      if (tickTimer) clearInterval(tickTimer);
-      tickTimer = setInterval(() => {
-        if (document.visibilityState === 'visible') loadLiveLedger().catch(() => {
-          const syncStatus = document.getElementById('sync-status');
-          if (syncStatus) syncStatus.textContent = 'Connection interrupted. Retrying shortly.';
-        });
-      }, 10000);
+      await Promise.all([loadLiveLedger(), loadMarketData()]);
     } catch (error) {
-      showAuth();
-      setFormError('auth-error', error.message || 'Unable to load your ledger. Please sign in again.');
+      handleLedgerRefreshFailure(error);
+      if (error?.status === 401) return;
     }
+    refreshIcons();
+    animateKpiCards();
+    renderMiniMarketTable();
+    renderFullMarketTable();
+    startLiveMarketFeed();
+    whenChartReady(() => {
+      initPortfolioChart();
+      initAssetDonutChart();
+    });
+    if (tickTimer) clearInterval(tickTimer);
+    tickTimer = setInterval(() => {
+      if (document.visibilityState !== 'visible' || !state.user) return;
+      loadLiveLedger().catch(handleLedgerRefreshFailure);
+    }, 10000);
   }
 
   function setupEventListeners() {
     const navItems = document.querySelectorAll('.sidebar-nav .nav-item[data-view]');
     const sidebar = document.getElementById('sidebar');
     const sidebarToggle = document.getElementById('sidebar-toggle');
+    document.getElementById('btn-refresh-data')?.addEventListener('click', refreshDataNow);
+    ledgerChannel?.addEventListener('message', (event) => {
+      if (event.data?.type !== 'ledger-changed' || !state.user) return;
+      loadLiveLedger().catch(handleLedgerRefreshFailure);
+    });
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'finsight_ledger_updated' && state.user) loadLiveLedger().catch(handleLedgerRefreshFailure);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.user) refreshDataNow();
+    });
+    window.addEventListener('online', refreshDataNow);
+    window.addEventListener('offline', () => {
+      const status = document.getElementById('sync-status');
+      if (status && state.user) {
+        status.textContent = 'Offline · showing last update';
+        status.parentElement?.setAttribute('data-state', 'offline');
+      }
+    });
     const closeSidebar = () => {
       sidebar?.classList.remove('open');
       sidebarToggle?.setAttribute('aria-expanded', 'false');
       sidebarToggle?.setAttribute('aria-label', 'Open menu');
+      if (sidebarToggle) {
+        sidebarToggle.innerHTML = '<i data-lucide="menu" aria-hidden="true"></i>';
+        refreshIcons(sidebarToggle);
+      }
     };
     navItems.forEach((item) => {
       item.addEventListener('click', () => {
@@ -1468,9 +1477,11 @@
         navItems.forEach((n) => {
           if (n.dataset.view !== 'transfer-modal-trigger' && n.dataset.view !== 'reports') {
             n.classList.remove('active');
+            n.removeAttribute('aria-current');
           }
         });
         item.classList.add('active');
+        item.setAttribute('aria-current', 'page');
         document.querySelectorAll('.view-panel').forEach((panel) => panel.classList.remove('active'));
         const activePanel = document.getElementById(`view-${targetView}`);
         if (activePanel) {
@@ -1492,14 +1503,21 @@
     document.getElementById('btn-view-all-markets')?.addEventListener('click', () => {
       document.querySelector('.sidebar-nav [data-view="markets"]')?.click();
     });
+    document.getElementById('btn-view-budgets')?.addEventListener('click', () => {
+      document.querySelector('.sidebar-nav [data-view="budgets"]')?.click();
+    });
     document.getElementById('btn-view-all-transactions')?.addEventListener('click', () => {
       document.querySelector('.sidebar-nav [data-view="transactions"]')?.click();
     });
 
     document.querySelectorAll('#timeframe-selector .time-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#timeframe-selector .time-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('#timeframe-selector .time-btn').forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
         btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
         state.activeTimeframe = btn.dataset.time;
         initPortfolioChart();
       });
@@ -1507,28 +1525,16 @@
 
     document.querySelectorAll('#analytics-range .btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#analytics-range .btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('#analytics-range .btn').forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
         btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
         state.analyticsRange = btn.dataset.range;
         initAnalyticsCharts();
       });
     });
-
-    const currencySelect = document.getElementById('currency-select');
-    if (currencySelect) {
-      currencySelect.value = state.currentCurrency;
-      currencySelect.addEventListener('change', (e) => {
-        state.currentCurrency = e.target.value;
-        updateKpiCards();
-        renderMiniMarketTable();
-        renderRecentTransactions();
-        renderFullTransactionsTable();
-        renderFullMarketTable();
-        renderGoalsAndBudgets();
-        refreshAllCharts();
-        showToast(`Showing ${state.currentCurrency}`, 'info');
-      });
-    }
 
     const themeToggleBtn = document.getElementById('theme-toggle');
     const moonIcon = document.getElementById('theme-icon-moon');
@@ -1538,6 +1544,9 @@
       document.documentElement.setAttribute('data-theme', theme);
       state.currentTheme = theme;
       writeBrowserStorage('localStorage', 'self_finance_theme', theme);
+      const nextThemeLabel = theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
+      themeToggleBtn?.setAttribute('aria-label', nextThemeLabel);
+      themeToggleBtn?.setAttribute('title', nextThemeLabel);
       if (theme === 'light') {
         moonIcon?.classList.add('hidden');
         sunIcon?.classList.remove('hidden');
@@ -1558,6 +1567,8 @@
       sidebar?.classList.toggle('open', open);
       sidebarToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       sidebarToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      sidebarToggle.innerHTML = `<i data-lucide="${open ? 'x' : 'menu'}" aria-hidden="true"></i>`;
+      refreshIcons(sidebarToggle);
     });
     document.addEventListener('click', (event) => {
       if (sidebar?.classList.contains('open') && !sidebar.contains(event.target) && !sidebarToggle?.contains(event.target)) closeSidebar();
@@ -1569,29 +1580,24 @@
       }
     });
 
-    const notifBtn = document.getElementById('notif-btn');
-    const notifDropdown = document.getElementById('notif-dropdown');
-    notifBtn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const open = notifDropdown?.classList.toggle('show');
-      notifBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.notif-wrapper')) {
-        notifDropdown?.classList.remove('show');
-        notifBtn?.setAttribute('aria-expanded', 'false');
-      }
-    });
-
     document.getElementById('btn-open-add-modal')?.addEventListener('click', () => openModal('add-tx-modal'));
+    document.getElementById('btn-home-add-entry')?.addEventListener('click', () => openModal('add-tx-modal'));
     document.getElementById('btn-add-transaction-ledger')?.addEventListener('click', () => openModal('add-tx-modal'));
     document.getElementById('btn-close-tx-modal')?.addEventListener('click', () => closeModal('add-tx-modal'));
     document.getElementById('btn-cancel-tx-modal')?.addEventListener('click', () => closeModal('add-tx-modal'));
     document.getElementById('btn-add-account')?.addEventListener('click', () => openModal('add-account-modal'));
     document.getElementById('btn-close-account-modal')?.addEventListener('click', () => closeModal('add-account-modal'));
     document.getElementById('btn-cancel-account-modal')?.addEventListener('click', () => closeModal('add-account-modal'));
-    document.getElementById('btn-quick-transfer')?.addEventListener('click', () => openModal('transfer-modal'));
-    document.getElementById('btn-quick-transfer-nav')?.addEventListener('click', () => openModal('transfer-modal'));
+    const startTransfer = () => {
+      if (state.accounts.length < 2) {
+        document.querySelector('.sidebar-nav [data-view="accounts"]')?.click();
+        showToast('Add another account before moving funds between accounts.', 'info');
+        return;
+      }
+      openModal('transfer-modal');
+    };
+    document.getElementById('btn-quick-transfer')?.addEventListener('click', startTransfer);
+    document.getElementById('btn-quick-transfer-nav')?.addEventListener('click', startTransfer);
     document.getElementById('btn-export-statement-nav')?.addEventListener('click', exportTransactionsToCSV);
     document.getElementById('btn-close-transfer-modal')?.addEventListener('click', () => closeModal('transfer-modal'));
     document.getElementById('btn-cancel-transfer-modal')?.addEventListener('click', () => closeModal('transfer-modal'));
@@ -1602,11 +1608,29 @@
 
     document.querySelectorAll('.modal-overlay').forEach((overlay) => {
       overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) overlay.classList.remove('active');
+        if (e.target === overlay) closeModal(overlay.id);
       });
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeAllModals();
+      const activeModal = document.querySelector('.modal-overlay.active');
+      if (!activeModal) return;
+      if (e.key === 'Escape') {
+        closeAllModals();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const focusable = [...activeModal.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [href], [tabindex]:not([tabindex="-1"])')]
+        .filter((element) => element.offsetParent !== null);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     });
 
     document.getElementById('add-tx-form')?.addEventListener('submit', (e) => {
@@ -1626,10 +1650,10 @@
         return setFormError('tx-form-error', 'Enter an amount greater than zero with no more than two decimal places.');
       }
       if (uiType === 'credit' && category?.type !== 'income') {
-        return setFormError('tx-form-error', 'Credits belong on the Income book.');
+        return setFormError('tx-form-error', 'Choose an income category for this transaction.');
       }
       if (uiType === 'debit' && category?.type !== 'expense') {
-        return setFormError('tx-form-error', 'Debits cannot use the Income book.');
+        return setFormError('tx-form-error', 'Choose an expense category for this transaction.');
       }
       apiRequest('/api/transactions', {
         method: 'POST',
@@ -1645,11 +1669,12 @@
           status: status === 'Completed' ? 'posted' : 'pending'
         })
       }).then(async () => {
+        notifyOtherTabs();
         await loadLiveLedger();
         closeModal('add-tx-modal');
         e.target.reset();
         document.getElementById('tx-date').value = new Date().toISOString().slice(0, 10);
-        showToast('Entry saved to your ledger', 'success');
+        showToast('Transaction added', 'success');
       }).catch((error) => setFormError('tx-form-error', error.message));
     });
 
@@ -1670,6 +1695,7 @@
           currency: 'NPR'
         })
       }).then(async () => {
+        notifyOtherTabs();
         await loadLiveLedger();
         closeModal('add-account-modal');
         e.target.reset();
@@ -1699,6 +1725,7 @@
           description: note, transaction_date: new Date().toISOString().slice(0, 10)
         })
       }).then(async () => {
+        notifyOtherTabs();
         await loadLiveLedger();
         closeModal('transfer-modal');
         e.target.reset();
@@ -1713,7 +1740,7 @@
       const targetNPR = parseFloat(document.getElementById('goal-target').value);
       const currentNPR = parseFloat(document.getElementById('goal-current').value);
       const date = document.getElementById('goal-target-date').value;
-      if (!title) return setFormError('goal-form-error', 'Give the milestone a name.');
+      if (!title) return setFormError('goal-form-error', 'Enter a name for this savings goal.');
       if (!Number.isFinite(targetNPR) || targetNPR <= 0) {
         return setFormError('goal-form-error', 'Target must be greater than zero.');
       }
@@ -1761,31 +1788,51 @@
       applyTxFilters();
     });
 
-    let searchTimer;
-    document.getElementById('global-search')?.addEventListener('input', (e) => {
-      const q = e.target.value.toLowerCase().trim();
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => {
-        if (!q) return;
-        const looksLikeTicker = state.marketAssets.some(
-          (a) => a.symbol.toLowerCase().includes(q) || a.name.toLowerCase().includes(q)
-        );
-        if (looksLikeTicker) {
-          document.querySelector('.sidebar-nav [data-view="markets"]')?.click();
-          const marketSearchInput = document.getElementById('market-search');
-          if (marketSearchInput) {
-            marketSearchInput.value = q;
-            state.marketSearch = q;
-            renderFullMarketTable();
-          }
-        } else {
-          document.querySelector('.sidebar-nav [data-view="transactions"]')?.click();
-          if (txSearch) {
-            txSearch.value = q;
-            applyTxFilters();
-          }
+    const globalSearch = document.getElementById('global-search');
+    const globalSearchToggle = document.getElementById('global-search-toggle');
+    const topbar = document.querySelector('.topbar');
+    globalSearch?.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        globalSearch.value = '';
+        globalSearch.blur();
+        topbar?.classList.remove('search-open');
+        globalSearchToggle?.setAttribute('aria-expanded', 'false');
+        globalSearchToggle?.setAttribute('aria-label', 'Open search');
+        return;
+      }
+      if (event.key !== 'Enter') return;
+      const q = globalSearch.value.toLowerCase().trim();
+      if (!q) return;
+      const looksLikeTicker = state.marketAssets.some(
+        (asset) => asset.symbol.toLowerCase() === q || asset.name.toLowerCase().includes(q)
+      );
+      if (looksLikeTicker) {
+        document.querySelector('.sidebar-nav [data-view="markets"]')?.click();
+        const marketSearchInput = document.getElementById('market-search');
+        if (marketSearchInput) {
+          marketSearchInput.value = q;
+          state.marketSearch = q;
+          renderFullMarketTable();
+          marketSearchInput.focus();
         }
-      }, 280);
+      } else {
+        document.querySelector('.sidebar-nav [data-view="transactions"]')?.click();
+        if (txSearch) {
+          txSearch.value = globalSearch.value.trim();
+          applyTxFilters();
+          txSearch.focus();
+        }
+      }
+      topbar?.classList.remove('search-open');
+      globalSearchToggle?.setAttribute('aria-expanded', 'false');
+      globalSearchToggle?.setAttribute('aria-label', 'Open search');
+    });
+    globalSearchToggle?.addEventListener('click', () => {
+      const open = !topbar?.classList.contains('search-open');
+      topbar?.classList.toggle('search-open', open);
+      globalSearchToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      globalSearchToggle.setAttribute('aria-label', open ? 'Close search' : 'Open search');
+      if (open) globalSearch?.focus();
     });
 
     document.getElementById('market-search')?.addEventListener('input', (e) => {
@@ -1802,7 +1849,6 @@
       });
     });
 
-    document.getElementById('btn-export-csv')?.addEventListener('click', exportTransactionsToCSV);
     document.getElementById('btn-export-transactions-csv')?.addEventListener('click', exportTransactionsToCSV);
 
     const dateEl = document.getElementById('current-date-display');
@@ -1827,147 +1873,6 @@
 
   /* ═══════════════════════════════════════════════
      ANIMATED FINANCE BACKGROUND CANVAS
-     ═══════════════════════════════════════════════ */
-
-  function initFinanceBackground() {
-    const canvas = document.getElementById('finance-bg-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let w, h, particles, gridLines, mouseX, mouseY;
-    const isDark = () => document.documentElement.getAttribute('data-theme') !== 'light';
-
-    function resize() {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-    }
-
-    function createParticles() {
-      const count = Math.min(50, Math.floor((w * h) / 25000));
-      particles = [];
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          vx: (Math.random() - 0.5) * 0.3,
-          vy: (Math.random() - 0.5) * 0.2,
-          r: Math.random() * 1.8 + 0.5,
-          alpha: Math.random() * 0.4 + 0.1,
-          color: Math.random() > 0.6
-            ? 'rgba(76, 201, 192,'
-            : Math.random() > 0.5
-              ? 'rgba(228, 154, 43,'
-              : 'rgba(115, 184, 189,'
-        });
-      }
-    }
-
-    function createGridLines() {
-      gridLines = [];
-      const spacing = 60;
-      for (let x = 0; x < w; x += spacing) {
-        gridLines.push({ x1: x, y1: 0, x2: x, y2: h, horizontal: false });
-      }
-      for (let y = 0; y < h; y += spacing) {
-        gridLines.push({ x1: 0, y1: y, x2: w, y2: y, horizontal: true });
-      }
-    }
-
-    function drawGrid(time) {
-      if (!isDark()) return;
-      const alpha = 0.03 + Math.sin(time * 0.0005) * 0.01;
-      ctx.strokeStyle = `rgba(115, 239, 220, ${alpha})`;
-      ctx.lineWidth = 0.5;
-      gridLines.forEach((line) => {
-        ctx.beginPath();
-        ctx.moveTo(line.x1, line.y1);
-        ctx.lineTo(line.x2, line.y2);
-        ctx.stroke();
-      });
-    }
-
-    function drawRadialGlow(time) {
-      if (!isDark()) return;
-      const cx = w * 0.75 + Math.sin(time * 0.0003) * 80;
-      const cy = h * 0.15 + Math.cos(time * 0.0004) * 40;
-      const r = 300 + Math.sin(time * 0.0006) * 60;
-      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-      grad.addColorStop(0, 'rgba(76, 201, 192, 0.06)');
-      grad.addColorStop(0.5, 'rgba(76, 201, 192, 0.02)');
-      grad.addColorStop(1, 'transparent');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      const cx2 = w * 0.2 + Math.cos(time * 0.0004) * 60;
-      const cy2 = h * 0.8 + Math.sin(time * 0.0003) * 50;
-      const r2 = 250 + Math.cos(time * 0.0005) * 50;
-      const grad2 = ctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, r2);
-      grad2.addColorStop(0, 'rgba(228, 154, 43, 0.04)');
-      grad2.addColorStop(0.6, 'rgba(228, 154, 43, 0.01)');
-      grad2.addColorStop(1, 'transparent');
-      ctx.fillStyle = grad2;
-      ctx.fillRect(0, 0, w, h);
-    }
-
-    function drawParticles(time) {
-      particles.forEach((p) => {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0) p.x = w;
-        if (p.x > w) p.x = 0;
-        if (p.y < 0) p.y = h;
-        if (p.y > h) p.y = 0;
-
-        const pulse = Math.sin(time * 0.001 + p.x * 0.01) * 0.15;
-        const alpha = p.alpha + pulse;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.color + Math.max(0.05, alpha) + ')';
-        ctx.fill();
-      });
-
-      const connectionDist = 120;
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < connectionDist) {
-            const alpha = (1 - dist / connectionDist) * 0.08;
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = `rgba(115, 239, 220, ${alpha})`;
-            ctx.lineWidth = 0.5;
-            ctx.stroke();
-          }
-        }
-      }
-    }
-
-    function animate(time) {
-      ctx.clearRect(0, 0, w, h);
-      drawGrid(time);
-      drawRadialGlow(time);
-      drawParticles(time);
-      requestAnimationFrame(animate);
-    }
-
-    resize();
-    createParticles();
-    createGridLines();
-    requestAnimationFrame(animate);
-
-    window.addEventListener('resize', () => {
-      resize();
-      createParticles();
-      createGridLines();
-    });
-  }
-
-  /* ═══════════════════════════════════════════════
-     SMOOTH KPI COUNTER ANIMATION
      ═══════════════════════════════════════════════ */
 
   function animateValue(el, start, end, duration, formatter) {
@@ -2013,12 +1918,9 @@
 
   function init() {
     removeLegacyLocalAuthData();
-    clearDemoState();
     setupAuthListeners();
     setupEventListeners();
     refreshIcons();
-    initFinanceBackground();
-    initCookieBanner();
     initScrollFeatures();
     apiRequest('/api/auth/session').then((session) => {
       if (!session?.authenticated) {
@@ -2034,44 +1936,16 @@
     });
   }
 
-  function initCookieBanner() {
-    const cookieBanner = document.getElementById('cookie-banner');
-    const acceptBtn = document.getElementById('cookie-accept');
-    const declineBtn = document.getElementById('cookie-decline');
-
-    // Check if user has already made a choice
-    const cookieChoice = localStorage.getItem('cookie-consent');
-    if (cookieChoice) {
-      return; // Don't show banner if choice already made
-    }
-
-    // Show banner
-    cookieBanner.classList.add('show');
-
-    acceptBtn.addEventListener('click', () => {
-      localStorage.setItem('cookie-consent', 'accepted');
-      cookieBanner.classList.remove('show');
-      // Enable analytics here if needed
-    });
-
-    declineBtn.addEventListener('click', () => {
-      localStorage.setItem('cookie-consent', 'declined');
-      cookieBanner.classList.remove('show');
-      // Disable analytics here if needed
-    });
-  }
-
   function initScrollFeatures() {
     const scrollProgress = document.getElementById('scroll-progress');
     const backToTop = document.getElementById('back-to-top');
     const floatingContact = document.querySelector('.floating-contact-btn');
-    const contentContainer = document.querySelector('.content-container');
 
     // Scroll progress bar
     window.addEventListener('scroll', () => {
       const scrollTop = window.scrollY;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const scrollPercent = (scrollTop / docHeight) * 100;
+      const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
       scrollProgress.style.width = scrollPercent + '%';
 
       // Back to top button visibility
@@ -2087,33 +1961,6 @@
     // Back to top click handler
     backToTop.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-  }
-
-  function showLoading() {
-    const loadingOverlay = document.getElementById('loading-overlay');
-    loadingOverlay.classList.add('active');
-  }
-
-  function hideLoading() {
-    const loadingOverlay = document.getElementById('loading-overlay');
-    loadingOverlay.classList.remove('active');
-  }
-
-  // Copy to clipboard functionality
-  function copyToClipboard(text, button) {
-    navigator.clipboard.writeText(text).then(() => {
-      button.classList.add('copied');
-      const originalText = button.innerHTML;
-      button.innerHTML = '<i data-lucide="check" aria-hidden="true"></i> Copied!';
-      refreshIcons();
-      setTimeout(() => {
-        button.classList.remove('copied');
-        button.innerHTML = originalText;
-        refreshIcons();
-      }, 2000);
-    }).catch(() => {
-      console.error('Failed to copy to clipboard');
     });
   }
 

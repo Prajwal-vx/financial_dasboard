@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FAQ - FinSight</title>
   <meta name="description" content="Frequently asked questions about FinSight financial dashboard. Learn about features, security, data privacy, and how to get started.">
-  <link rel="canonical" href="https://finsight.example.com/faq">
   <meta property="og:title" content="FAQ - FinSight">
   <meta property="og:description" content="Find answers to common questions about FinSight financial dashboard.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://finsight.example.com/faq">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -150,10 +148,10 @@
       </ol>
     </nav>
     <h1>Frequently Asked Questions</h1>
-    <p class="last-updated">Last updated: October 24, 2026</p>
+    <p class="last-updated">Last updated: December 13, 2026</p>
 
     <div class="faq-item">
-      <button class="faq-question">
+      <button class="faq-question" aria-expanded="false">
         What is FinSight?
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="6 9 12 15 18 9"></polyline>
@@ -167,7 +165,7 @@
     </div>
 
     <div class="faq-item">
-      <button class="faq-question">
+      <button class="faq-question" aria-expanded="false">
         Is my financial data secure?
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="6 9 12 15 18 9"></polyline>
@@ -175,13 +173,13 @@
       </button>
       <div class="faq-answer">
         <div class="faq-answer-content">
-          Yes. We use industry-standard security measures including bcrypt password hashing, HTTP-only secure cookies, user-scoped database queries, and rate limiting to protect your data. All data is transmitted over HTTPS. Learn more in our <a href="/privacy">Privacy Policy</a>.
+          Yes. We use industry-standard security measures including PBKDF2 password hashing, HTTP-only secure cookies, user-scoped database queries, and rate limiting to protect your data. Production deployments must use HTTPS. Learn more in our <a href="/privacy">Privacy Policy</a>.
         </div>
       </div>
     </div>
 
     <div class="faq-item">
-      <button class="faq-question">
+      <button class="faq-question" aria-expanded="false">
         How do I get started?
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="6 9 12 15 18 9"></polyline>
@@ -189,13 +187,13 @@
       </button>
       <div class="faq-answer">
         <div class="faq-answer-content">
-          Simply <a href="/login">create an account</a> with your email and a secure password (minimum 12 characters). After email verification, you'll have access to a pre-configured dashboard with a Cash account and starter expense categories. You can then add more accounts, import transactions, and customize your categories.
+          Simply <a href="/login">create an account</a> with your email and a secure password (minimum 12 characters). After you register, sign in to an empty dashboard with a Cash account and starter categories. Add accounts and transactions manually; CSV import is not available yet.
         </div>
       </div>
     </div>
 
     <div class="faq-item">
-      <button class="faq-question">
+      <button class="faq-question" aria-expanded="false">
         Can I import my existing financial data?
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="6 9 12 15 18 9"></polyline>
@@ -203,13 +201,13 @@
       </button>
       <div class="faq-answer">
         <div class="faq-answer-content">
-          CSV import functionality is planned for a future release. Currently, you can manually add transactions or use the API to programmatically import your data. Contact us if you need assistance with data migration.
+          CSV import functionality is planned for a future release. Currently, add transactions one at a time or use the API. The contact form can be used for questions, but it does not import data.
         </div>
       </div>
     </div>
 
     <div class="faq-item">
-      <button class="faq-question">
+      <button class="faq-question" aria-expanded="false">
         Is FinSight free to use?
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="6 9 12 15 18 9"></polyline>
@@ -223,7 +221,7 @@
     </div>
 
     <div class="faq-item">
-      <button class="faq-question">
+      <button class="faq-question" aria-expanded="false">
         What browsers are supported?
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="6 9 12 15 18 9"></polyline>
@@ -237,7 +235,7 @@
     </div>
 
     <div class="faq-item">
-      <button class="faq-question">
+      <button class="faq-question" aria-expanded="false">
         Can I use FinSight on mobile?
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="6 9 12 15 18 9"></polyline>
@@ -251,7 +249,7 @@
     </div>
 
     <div class="faq-item">
-      <button class="faq-question">
+      <button class="faq-question" aria-expanded="false">
         How is my data stored?
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="6 9 12 15 18 9"></polyline>
@@ -265,7 +263,7 @@
     </div>
 
     <div class="faq-item">
-      <button class="faq-question">
+      <button class="faq-question" aria-expanded="false">
         What happens if I delete my account?
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="6 9 12 15 18 9"></polyline>
@@ -279,7 +277,7 @@
     </div>
 
     <div class="faq-item">
-      <button class="faq-question">
+      <button class="faq-question" aria-expanded="false">
         How do I report a bug or request a feature?
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="6 9 12 15 18 9"></polyline>
@@ -302,11 +300,13 @@
         // Close all other FAQ items
         document.querySelectorAll('.faq-item').forEach(item => {
           item.classList.remove('active');
+          item.querySelector('.faq-question')?.setAttribute('aria-expanded', 'false');
         });
 
         // Toggle current item
         if (!isActive) {
           faqItem.classList.add('active');
+          button.setAttribute('aria-expanded', 'true');
         }
       });
     });
