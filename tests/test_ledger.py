@@ -1,19 +1,18 @@
-from datetime import date
-from datetime import datetime as DateTime, timedelta, timezone
+from datetime import date, timedelta, timezone
+from datetime import datetime as DateTime
 from decimal import Decimal
 from types import SimpleNamespace
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
-import pytest
 
-from backend.db import Base, get_db
 import backend.main as market_module
 import backend.security as security_module
+from backend.db import Base, get_db
 from backend.main import app, auth_rate_limiter
-
 
 engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
 TestingSessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)

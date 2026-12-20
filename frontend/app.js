@@ -5,14 +5,14 @@
   'use strict';
 
   const PALETTE = {
-    brass: '#e49a2b',
-    forest: '#4cc9c0',
-    ink: '#73b8bd',
-    amber: '#e49a2b',
-    plum: '#337e82',
-    rose: '#f07883',
-    teal: '#73b8bd',
-    blush: '#73b8bd'
+    brass: '#a96312',
+    forest: '#147d55',
+    ink: '#286b78',
+    amber: '#a96312',
+    plum: '#397887',
+    rose: '#b42318',
+    teal: '#397887',
+    blush: '#6b8f98'
   };
 
   const state = {
@@ -22,7 +22,6 @@
     lastSyncedAt: null,
     currentView: 'overview',
     currentCurrency: 'NPR',
-    currentTheme: 'dark',
     activeTimeframe: '1Y',
     analyticsRange: 'ytd',
     exchangeRates: { NPR: { rate: 1, symbol: 'Rs ', code: 'NPR' } },
@@ -53,6 +52,7 @@
   let ledgerLoadPromise = null;
   let marketLoadInFlight = false;
   let ledgerChannel = null;
+  let ledgerEventSource = null;
   try {
     if ('BroadcastChannel' in window) ledgerChannel = new BroadcastChannel('finsight-ledger-updates');
   } catch (error) {
@@ -948,11 +948,10 @@
   }
 
   function getThemeColors() {
-    const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
     const theme = getComputedStyle(document.documentElement);
     return {
       textColor: theme.getPropertyValue('--text-secondary').trim(),
-      gridColor: isDark ? 'rgba(126,180,195,0.12)' : 'rgba(16,43,50,0.1)',
+      gridColor: 'rgba(29,41,53,0.1)',
       cardBg: theme.getPropertyValue('--bg-surface-elevated').trim(),
       tooltipBg: theme.getPropertyValue('--bg-surface').trim(),
       tooltipText: theme.getPropertyValue('--text-primary').trim(),
@@ -1221,6 +1220,8 @@
         tickTimer = null;
       }
       stopLiveMarketFeed();
+      ledgerEventSource?.close();
+      ledgerEventSource = null;
       showAuth();
       return;
     }
@@ -1274,6 +1275,23 @@
     }
   }
 
+  function startLedgerEvents() {
+    ledgerEventSource?.close();
+    if (!("EventSource" in window)) return;
+    ledgerEventSource = new EventSource('/api/events');
+    ledgerEventSource.addEventListener('ledger', () => {
+      if (state.user && document.visibilityState === 'visible') {
+        loadLiveLedger().catch(handleLedgerRefreshFailure);
+      }
+    });
+    ledgerEventSource.onerror = () => {
+      const status = document.getElementById('sync-status');
+      if (status && state.user && navigator.onLine === false) {
+        status.textContent = 'Offline · showing last update';
+        status.parentElement?.setAttribute('data-state', 'offline');
+      }
+    };
+  }
   function exportTransactionsToCSV() {
     const headers = ['id', 'date', 'description', 'category', 'account', 'amount_npr', 'type', 'status'];
     const lines = [headers.join(',')];
@@ -1403,6 +1421,8 @@
         tickTimer = null;
       }
       stopLiveMarketFeed();
+      ledgerEventSource?.close();
+      ledgerEventSource = null;
       showAuth();
     });
   }
@@ -1420,6 +1440,7 @@
     renderMiniMarketTable();
     renderFullMarketTable();
     startLiveMarketFeed();
+    startLedgerEvents();
     whenChartReady(() => {
       initPortfolioChart();
       initAssetDonutChart();
@@ -1428,7 +1449,7 @@
     tickTimer = setInterval(() => {
       if (document.visibilityState !== 'visible' || !state.user) return;
       loadLiveLedger().catch(handleLedgerRefreshFailure);
-    }, 10000);
+    }, 60000);
   }
 
   function setupEventListeners() {
@@ -1536,32 +1557,6 @@
       });
     });
 
-    const themeToggleBtn = document.getElementById('theme-toggle');
-    const moonIcon = document.getElementById('theme-icon-moon');
-    const sunIcon = document.getElementById('theme-icon-sun');
-
-    function setTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      state.currentTheme = theme;
-      writeBrowserStorage('localStorage', 'self_finance_theme', theme);
-      const nextThemeLabel = theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
-      themeToggleBtn?.setAttribute('aria-label', nextThemeLabel);
-      themeToggleBtn?.setAttribute('title', nextThemeLabel);
-      if (theme === 'light') {
-        moonIcon?.classList.add('hidden');
-        sunIcon?.classList.remove('hidden');
-      } else {
-        sunIcon?.classList.add('hidden');
-        moonIcon?.classList.remove('hidden');
-      }
-      refreshAllCharts();
-    }
-
-    setTheme(readBrowserStorage('localStorage', 'self_finance_theme', 'dark'));
-    themeToggleBtn?.addEventListener('click', () => {
-      setTheme(state.currentTheme === 'dark' ? 'light' : 'dark');
-    });
-
     sidebarToggle?.addEventListener('click', () => {
       const open = !sidebar?.classList.contains('open');
       sidebar?.classList.toggle('open', open);
@@ -1581,7 +1576,6 @@
     });
 
     document.getElementById('btn-open-add-modal')?.addEventListener('click', () => openModal('add-tx-modal'));
-    document.getElementById('btn-home-add-entry')?.addEventListener('click', () => openModal('add-tx-modal'));
     document.getElementById('btn-add-transaction-ledger')?.addEventListener('click', () => openModal('add-tx-modal'));
     document.getElementById('btn-close-tx-modal')?.addEventListener('click', () => closeModal('add-tx-modal'));
     document.getElementById('btn-cancel-tx-modal')?.addEventListener('click', () => closeModal('add-tx-modal'));

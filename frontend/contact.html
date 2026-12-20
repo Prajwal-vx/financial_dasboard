@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,18 +13,18 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #061b22;
-      --panel: rgba(15, 29, 35, 0.9);
-      --panel-border: rgba(126, 180, 195, 0.25);
-      --text: #ebf5f6;
-      --muted: #9db8bf;
-      --input: #dfeaf0;
-      --primary-1: #ffe08a;
-      --primary-2: #e49a2b;
-      --error: #f8a6a6;
-      --error-bg: rgba(122, 25, 25, 0.52);
-      --success: #4cc9c0;
-      --success-bg: rgba(76, 201, 192, 0.16);
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --panel-border: #e1e7eb;
+      --text: #1d2935;
+      --muted: #536473;
+      --input: #ffffff;
+      --primary-1: #286b78;
+      --primary-2: #205c68;
+      --error: #9f1c15;
+      --error-bg: #fdf0ef;
+      --success: #147d72;
+      --success-bg: #e8f5ee;
     }
     body {
       margin: 0;
@@ -32,7 +32,7 @@
       font-family: "IBM Plex Sans", sans-serif;
       background:
         radial-gradient(circle at top left, rgba(32, 111, 111, 0.26), transparent 28%),
-        linear-gradient(130deg, #061b22 0%, #0b1f2b 55%, #081111 100%);
+        linear-gradient(130deg, #f4f6f8 0%, #f4f6f8 55%, #f4f6f8 100%);
       color: var(--text);
       display: flex;
       align-items: center;
@@ -62,7 +62,7 @@
     .back-link {
       display: inline-block;
       margin-bottom: 16px;
-      color: #e49a2b;
+      color: #286b78;
       font-weight: 600;
     }
     .form-group {
@@ -101,7 +101,7 @@
       padding: 15px 18px;
       font-size: 1.05rem;
       font-weight: 800;
-      color: #0d2330;
+      color: #ffffff;
       cursor: pointer;
       background: linear-gradient(90deg, var(--primary-1), var(--primary-2));
       box-shadow: 0 12px 24px rgba(70, 194, 170, 0.2);
@@ -146,7 +146,7 @@
       width: 40px;
       height: 40px;
       border: 3px solid rgba(228, 154, 43, 0.3);
-      border-top-color: #e49a2b;
+      border-top-color: #286b78;
       border-radius: 50%;
       animation: spin 1s linear infinite;
       margin: 0 auto 12px;
@@ -174,7 +174,7 @@
       color: var(--muted);
     }
     .breadcrumb-item a {
-      color: #e49a2b;
+      color: #286b78;
       text-decoration: none;
     }
     .breadcrumb-item a:hover {

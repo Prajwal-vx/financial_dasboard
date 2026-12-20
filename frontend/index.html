@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -142,12 +142,7 @@
             <span id="current-date-display">—</span>
           </div>
 
-          <button type="button" class="icon-btn theme-toggle-btn" id="theme-toggle" aria-label="Switch theme" title="Switch theme">
-            <i data-lucide="moon" id="theme-icon-moon" aria-hidden="true"></i>
-            <i data-lucide="sun" id="theme-icon-sun" class="hidden" aria-hidden="true"></i>
-          </button>
-
-          <button type="button" class="btn btn-primary" id="btn-open-add-modal">
+          <button type="button" class="btn btn-primary" id="btn-open-add-modal" aria-label="Add transaction">
             <i data-lucide="plus" aria-hidden="true"></i>
             <span>Add transaction</span>
           </button>
@@ -163,10 +158,6 @@
               <p class="page-subtitle" id="overview-greeting">Your financial snapshot, all in one place.</p>
             </div>
             <div class="action-btn-group">
-              <button type="button" class="btn btn-primary" id="btn-home-add-entry">
-                <i data-lucide="plus" aria-hidden="true"></i>
-                <span>Add transaction</span>
-              </button>
               <button type="button" class="btn btn-outline" id="btn-quick-transfer">
                 <i data-lucide="send" aria-hidden="true"></i>
                 <span>Transfer</span>

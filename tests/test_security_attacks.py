@@ -2,17 +2,17 @@
 Security Attack Tests - Attempt to break the application safely
 These tests simulate realistic attack scenarios to identify vulnerabilities
 """
-from datetime import date
-from datetime import datetime as DateTime, timedelta, timezone
+from datetime import date, timedelta, timezone
+from datetime import datetime as DateTime
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
-import pytest
 
-from backend.db import Base, get_db
 import backend.main as market_module
+from backend.db import Base, get_db
 from backend.main import app, auth_rate_limiter
 
 engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
@@ -82,11 +82,6 @@ def test_auth_brute_force_timing():
     client.post("/api/auth/login", json={"email": "timing@example.com", "password": "wrong"})
     time_wrong_password = time.time() - start
 
-    # Test with correct password
-    start = time.time()
-    client.post("/api/auth/login", json={"email": "timing@example.com", "password": "a-secure-test-password"})
-    time_correct = time.time() - start
-
     # Timing difference should be minimal (within 200ms due to test environment variance)
     # The dummy hash provides timing attack resistance, but test environments have variance
     assert abs(time_nonexistent - time_wrong_password) < 0.2, "Timing attack vulnerability detected"
@@ -95,7 +90,6 @@ def test_auth_brute_force_timing():
 def test_session_token_reuse():
     """Test if session tokens can be reused after logout"""
     headers = register("session-reuse@example.com")
-    token = headers["Cookie"].split("=", 1)[1]
     
     # Logout
     client.post("/api/auth/logout", headers=headers)
@@ -111,8 +105,9 @@ def test_session_token_expiration():
     token = headers["Cookie"].split("=", 1)[1]
     
     # Manually expire the session in the database using the same session
-    from backend.models import SessionToken
     import hashlib
+
+    from backend.models import SessionToken
     
     db = TestingSessionLocal()
     token_hash = hashlib.sha256(token.encode()).hexdigest()

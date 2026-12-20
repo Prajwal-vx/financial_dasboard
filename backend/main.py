@@ -1,31 +1,45 @@
-from contextlib import asynccontextmanager
-from collections import deque
-from datetime import date, datetime, timedelta, timezone
-from decimal import Decimal
+import asyncio
 import hashlib
-from html.parser import HTMLParser
 import json
 import math
 import os
-from pathlib import Path
 import re
 import secrets
 import smtplib
+from collections import deque
+from contextlib import asynccontextmanager
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
 from email.message import EmailMessage
+from html.parser import HTMLParser
+from pathlib import Path
 from threading import Lock
 from time import monotonic
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import (
+    FileResponse,
+    JSONResponse,
+    RedirectResponse,
+    StreamingResponse,
+)
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from backend.db import Base, engine, get_db
 from backend.ledger import account_balance, create_transaction, get_account_balances
-from backend.models import Account, AuditLog, Category, PasswordResetToken, SessionToken, Transaction, User
+from backend.models import (
+    Account,
+    AuditLog,
+    Category,
+    PasswordResetToken,
+    SessionToken,
+    Transaction,
+    User,
+)
 from backend.schemas import (
     AccountBalanceSummary,
     AccountInput,
@@ -37,8 +51,8 @@ from backend.schemas import (
     ContactInput,
     EmailInput,
     LoginInput,
-    RegisterInput,
     PasswordResetInput,
+    RegisterInput,
     SummaryOutput,
     TransactionInput,
     TransactionOutput,
@@ -175,6 +189,22 @@ class AuthRateLimiter:
 
 
 auth_rate_limiter = AuthRateLimiter()
+
+# Per-process change notifications keep connected browsers in sync without
+# forcing every browser to reload the entire ledger on a tight timer.
+_ledger_subscribers: dict[int, set[tuple[asyncio.AbstractEventLoop, asyncio.Queue]]] = {}
+_ledger_subscribers_lock = Lock()
+
+
+def publish_ledger_change(user_id: int) -> None:
+    with _ledger_subscribers_lock:
+        queues = tuple(_ledger_subscribers.get(user_id, ()))
+    for loop, queue in queues:
+        def deliver(target=queue):
+            if target.empty():
+                target.put_nowait("changed")
+        if not loop.is_closed():
+            loop.call_soon_threadsafe(deliver)
 LIVE_MARKET_SOURCE_URL = "https://www.sharesansar.com/live-trading"
 LIVE_MARKET_LIMIT = 50
 LIVE_MARKET_CACHE_SECONDS = 30
@@ -512,6 +542,36 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/api/events")
+async def ledger_events(user: User = Depends(get_current_user)):
+    queue: asyncio.Queue = asyncio.Queue(maxsize=1)
+    subscriber = (asyncio.get_running_loop(), queue)
+    with _ledger_subscribers_lock:
+        _ledger_subscribers.setdefault(user.id, set()).add(subscriber)
+
+    async def stream():
+        try:
+            yield "event: ready\ndata: {}\n\n"
+            # Revalidate the cookie on a fresh request at least once a minute.
+            for _ in range(2):
+                try:
+                    await asyncio.wait_for(queue.get(), timeout=25)
+                    yield "event: ledger\ndata: {}\n\n"
+                except asyncio.TimeoutError:
+                    yield ": keep-alive\n\n"
+        finally:
+            with _ledger_subscribers_lock:
+                listeners = _ledger_subscribers.get(user.id)
+                if listeners:
+                    listeners.discard(subscriber)
+                    if not listeners:
+                        _ledger_subscribers.pop(user.id, None)
+
+    return StreamingResponse(stream(), media_type="text/event-stream", headers={
+        "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"
+    })
+
+
 @app.get("/api/market")
 def live_market():
     try:
@@ -721,6 +781,7 @@ def add_category(payload: CategoryInput, user: User = Depends(get_current_user),
         db.rollback()
         raise
     db.refresh(category)
+    publish_ledger_change(user.id)
     return category
 
 
@@ -769,7 +830,9 @@ def add_account(payload: AccountInput, user: User = Depends(get_current_user), d
         db.rollback()
         raise
     db.refresh(account)
-    return account_output(db, account)
+    result = account_output(db, account)
+    publish_ledger_change(user.id)
+    return result
 
 
 def account_output(db: Session, account: Account) -> AccountOutput:
@@ -805,7 +868,9 @@ def list_transactions(
 
 @app.post("/api/transactions", response_model=TransactionOutput, status_code=201)
 def add_transaction(payload: TransactionInput, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return create_transaction(db, user, payload)
+    result = create_transaction(db, user, payload)
+    publish_ledger_change(user.id)
+    return result
 
 
 @app.delete("/api/transactions/{transaction_id}", status_code=204)
@@ -841,6 +906,7 @@ def delete_transaction(transaction_id: int, user: User = Depends(get_current_use
     except Exception:
         db.rollback()
         raise
+    publish_ledger_change(user.id)
 
 
 @app.get("/api/summary", response_model=SummaryOutput)

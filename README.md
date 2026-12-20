@@ -62,7 +62,10 @@ The Docker image includes the frontend and runs as a non-root user. The local SQ
 - `GET|POST /api/transactions` with `limit`, `offset`, `start_date`, and `end_date`
 - `DELETE /api/transactions/{id}` (soft delete)
 - `GET /api/summary`, `GET /api/market`, `GET /api/health`
+- `GET /api/events` (authenticated server-sent ledger change notifications)
 - `POST /api/contact`
+
+Ledger event notifications are delivered between connections handled by the same app process. The browser also refreshes periodically to recover missed events and sync changes across multiple workers.
 
 ## Security and deployment
 

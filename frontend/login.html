@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,17 +16,18 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
       :root {
-        --bg: #061b22;
-        --panel: rgba(15, 29, 35, 0.9);
-        --panel-border: rgba(126, 180, 195, 0.25);
-        --text: #ebf5f6;
-        --muted: #9db8bf;
-        --input: #dfeaf0;
-        --primary-1: #ffe08a;
-        --primary-2: #e49a2b;
-        --error: #f8a6a6;
-        --error-bg: rgba(122, 25, 25, 0.52);
-        --shadow: rgba(0, 0, 0, 0.28);
+        color-scheme: light;
+        --bg: #f4f6f8;
+        --panel: #ffffff;
+        --panel-border: #e1e7eb;
+        --text: #1d2935;
+        --muted: #536473;
+        --input: #ffffff;
+        --primary-1: #286b78;
+        --primary-2: #205c68;
+        --error: #9f1c15;
+        --error-bg: #fdf0ef;
+        --shadow: rgba(29, 41, 53, 0.12);
       }
 
       * { box-sizing: border-box; }
@@ -37,9 +38,7 @@
         display: grid;
         place-items: center;
         font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
-        background:
-          radial-gradient(circle at top left, rgba(32, 111, 111, 0.26), transparent 28%),
-          linear-gradient(130deg, #061b22 0%, #0b1f2b 55%, #081111 100%);
+        background: var(--bg);
         color: var(--text);
       }
 
@@ -97,9 +96,9 @@
         margin: 0 0 16px;
         padding: 12px 14px;
         border-radius: 12px;
-        color: #fff1f1;
+        color: var(--error);
         background: var(--error-bg);
-        border: 1px solid rgba(255, 174, 174, 0.35);
+        border: 1px solid #e7c2bf;
         font-weight: 600;
         line-height: 1.5;
       }
@@ -126,7 +125,7 @@
 
       input {
         width: 100%;
-        border: 1px solid rgba(170, 190, 200, 0.25);
+        border: 1px solid #cbd5dc;
         border-radius: 12px;
         background: rgba(219, 231, 236, 0.96);
         color: #0d1d24;
@@ -136,8 +135,8 @@
       }
 
       input:focus {
-        border-color: rgba(92, 197, 187, 0.9);
-        box-shadow: 0 0 0 3px rgba(116, 232, 214, 0.18);
+        border-color: #147d72;
+        box-shadow: 0 0 0 3px rgba(20, 125, 114, 0.16);
       }
       input { transition: border-color 160ms ease, box-shadow 160ms ease; }
 
@@ -168,7 +167,7 @@
       }
       .password-visibility:hover { background: rgba(13, 35, 48, .08); }
       .password-visibility:focus-visible, button:focus-visible {
-        outline: 3px solid #73efdc;
+        outline: 3px solid #147d72;
         outline-offset: 2px;
       }
       .form-utility-row {
@@ -177,7 +176,7 @@
         margin: -4px 0 12px;
       }
       .text-link {
-        color: #73efdc;
+        color: #286b78;
         border: 0;
         background: none;
         font-size: .9rem;
@@ -200,7 +199,7 @@
       }
       .auth-footer nav { display: flex; justify-content: center; gap: 14px; margin-top: 8px; }
       .auth-footer a { color: var(--text); text-underline-offset: 3px; }
-      .auth-footer a:hover { color: var(--primary-1); }
+      .auth-footer a:hover { color: var(--primary-2); }
 
       .primary-btn {
         width: 100%;
@@ -209,10 +208,10 @@
         padding: 15px 18px;
         font-size: 1.05rem;
         font-weight: 800;
-        color: #0d2330;
+        color: #ffffff;
         cursor: pointer;
-        background: linear-gradient(90deg, var(--primary-1), var(--primary-2));
-        box-shadow: 0 12px 24px rgba(70, 194, 170, 0.2);
+        background: var(--primary-1);
+        box-shadow: none;
       }
 
       .primary-btn:hover { filter: brightness(1.03); }
@@ -239,21 +238,15 @@
         h1 { font-size: 2rem; }
       }
 
-      :root {
-        --panel: #0f1d23;
-        --panel-border: rgba(126, 180, 195, 0.24);
-        --text: #ebf5f6;
-        --muted: #b2c9ce;
-      }
       body {
         min-width: 320px;
         padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
-        background: #071b22;
+        background: var(--bg);
       }
       .auth-shell { width: min(100%, 460px); padding: 0; }
       .auth-card {
         border-radius: 16px;
-        box-shadow: 0 16px 44px rgba(0, 0, 0, .22);
+        box-shadow: 0 16px 44px var(--shadow);
         padding: clamp(22px, 5vw, 38px);
       }
       h1 { font-size: clamp(1.8rem, 6vw, 2.35rem); letter-spacing: -.035em; }
@@ -262,21 +255,21 @@
         min-height: 48px;
         border-radius: 9px;
         font-size: 1rem;
-        border-color: rgba(126, 180, 195, .3);
+        border-color: #cbd5dc;
       }
       input:focus-visible, button:focus-visible {
-        outline: 3px solid #73efdc;
+        outline: 3px solid #147d72;
         outline-offset: 3px;
       }
       .primary-btn {
         min-height: 48px;
         border-radius: 9px;
-        background: #e49a2b;
+        background: #286b78;
         box-shadow: none;
         transition: filter 160ms ease, transform 160ms ease;
       }
       .primary-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
-      .secondary-link { min-height: 44px; color: #73efdc; }
+      .secondary-link { min-height: 44px; color: #286b78; }
       .brand-logo { border-radius: 8px; }
       @media (max-width: 380px) {
         body { padding-inline: 12px; }
