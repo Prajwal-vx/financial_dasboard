@@ -58,6 +58,23 @@ function showResetLink(resetUrl) {
   errorBox.style.color = '#fff';
 }
 
+function authFailureMessage(status, isRegistering, data) {
+  if (status === 401) return 'Email or password is incorrect. Check both and try again.';
+  if (status === 409 && isRegistering) return 'An account with this email already exists. Sign in or reset your password.';
+  if (status === 422) {
+    const issues = Array.isArray(data?.detail) ? data.detail : [];
+    const emailIssue = issues.some((issue) => issue.loc?.includes('email'));
+    const passwordIssue = issues.some((issue) => issue.loc?.includes('password'));
+    if (emailIssue) return 'Enter a valid email address.';
+    if (passwordIssue && isRegistering) return 'Choose a password with at least 12 characters.';
+    return 'Check the information and try again.';
+  }
+  if (status === 429) return 'Too many attempts. Wait a few minutes, then try again.';
+  if (status === 503) return 'Sign-in is temporarily unavailable. Try again shortly.';
+  if (status >= 500) return 'Something went wrong on our side. Try again shortly.';
+  return 'We could not sign you in. Check your details and try again.';
+}
+
 function toggleAuthMode() {
   isRegistering = !isRegistering;
   if (isRegistering) {
@@ -141,26 +158,35 @@ form?.addEventListener('submit', async (event) => {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
+      signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(35000) : undefined,
       body: JSON.stringify(payload)
     });
     const data = await response.json().catch(() => ({}));
     
     if (!response.ok) {
-      const detail = Array.isArray(data.detail)
-        ? data.detail.map((issue) => issue.msg).join(' ')
-        : data.detail;
-      throw new Error(detail || 'Request failed');
+      throw new Error(authFailureMessage(response.status, isRegistering, data));
     }
 
     if (isRegistering) {
       toggleAuthMode(); // Switch back to login mode
       showError('Account created. You can now sign in.', true);
     } else {
-      // Login successful - redirect to dashboard
+      const sessionResponse = await fetch('/api/auth/session', {
+        credentials: 'same-origin',
+        signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(10000) : undefined
+      });
+      const session = await sessionResponse.json().catch(() => ({}));
+      if (!sessionResponse.ok || !session.authenticated) {
+        throw new Error('Sign-in was accepted, but the session cookie was not saved. Check that cookies are enabled and use HTTPS for production.');
+      }
       window.location.href = '/dashboard';
     }
   } catch (error) {
-    showError(error.message || 'Unable to complete request. Please try again.');
+    showError(error.name === 'TimeoutError' || error.name === 'AbortError'
+      ? 'The request timed out. Check your connection and try again.'
+      : error instanceof TypeError
+        ? 'Could not reach FinSight. Check your connection and try again.'
+      : error.message || 'Unable to complete request. Please try again.');
   } finally {
     submitBtn.disabled = false;
     submitBtn.textContent = isRegistering ? 'Create account' : 'Sign in';

@@ -4,6 +4,8 @@ import os
 import secrets
 from datetime import datetime, timedelta, timezone
 
+from argon2 import PasswordHasher, Type
+from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
@@ -12,6 +14,14 @@ from backend.db import get_db
 from backend.models import SessionToken, User
 
 SESSION_COOKIE_NAME = os.getenv("SESSION_COOKIE_NAME", "fin_sight_session")
+_password_hasher = PasswordHasher(
+    time_cost=3,
+    memory_cost=65_536,
+    parallelism=2,
+    hash_len=32,
+    salt_len=16,
+    type=Type.ID,
+)
 
 
 def session_ttl_hours() -> int:
@@ -23,9 +33,7 @@ def session_ttl_hours() -> int:
 
 
 def hash_password(password: str) -> str:
-    salt = secrets.token_bytes(16)
-    derived = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 310_000)
-    return f"pbkdf2_sha256${salt.hex()}${derived.hex()}"
+    return _password_hasher.hash(password)
 
 
 # Precomputed dummy hash for user enumeration timing attack resistance
@@ -33,6 +41,12 @@ DUMMY_PASSWORD_HASH = hash_password("timing-attack-protection-dummy-hash")
 
 
 def verify_password(password: str, stored: str) -> bool:
+    if stored.startswith("$argon2id$"):
+        try:
+            return _password_hasher.verify(stored, password)
+        except (InvalidHashError, VerificationError, VerifyMismatchError, TypeError):
+            return False
+
     try:
         algorithm, salt_hex, digest_hex = stored.split("$", 2)
         if algorithm != "pbkdf2_sha256":
@@ -41,6 +55,15 @@ def verify_password(password: str, stored: str) -> bool:
         return hmac.compare_digest(candidate.hex(), digest_hex)
     except (ValueError, TypeError):
         return False
+
+
+def password_needs_rehash(stored: str) -> bool:
+    if not stored.startswith("$argon2id$"):
+        return True
+    try:
+        return _password_hasher.check_needs_rehash(stored)
+    except (InvalidHashError, VerificationError, TypeError):
+        return True
 
 
 def issue_session(db: Session, user: User) -> str:

@@ -24,17 +24,28 @@ from fastapi.responses import (
     RedirectResponse,
     StreamingResponse,
 )
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, inspect, or_, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from backend.shared_cache import (
+    RateLimitStoreUnavailable,
+    get_market_cache,
+    set_market_cache,
+    shared_rate_limit_retry_after,
+)
+
 from backend.db import Base, engine, get_db
+from backend.delivery import deliver_asset
+from backend.jobs import enqueue_contact_email
+from backend.telemetry import RequestTelemetry, configure_tracing, latency_snapshot
 from backend.ledger import account_balance, create_transaction, get_account_balances
 from backend.models import (
     Account,
     AuditLog,
     Category,
+    IdempotencyRecord,
     PasswordResetToken,
     SessionToken,
     Transaction,
@@ -64,6 +75,7 @@ from backend.security import (
     get_current_user,
     hash_password,
     issue_session,
+    password_needs_rehash,
     resolve_current_user,
     session_ttl_hours,
     verify_password,
@@ -73,6 +85,21 @@ from backend.security import (
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    user_columns = {column["name"] for column in inspect(engine).get_columns("users")}
+    if "role" not in user_columns:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE users ADD COLUMN role VARCHAR(16) NOT NULL DEFAULT 'user'"))
+    idempotency_columns = {column["name"] for column in inspect(engine).get_columns("idempotency_records")}
+    if "request_hash" not in idempotency_columns:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE idempotency_records ADD COLUMN request_hash VARCHAR(64) NOT NULL DEFAULT ''"))
+    admin_email = os.getenv("ADMIN_EMAIL", "").strip().lower()
+    if admin_email:
+        with engine.begin() as connection:
+            connection.execute(
+                text("UPDATE users SET role = 'admin' WHERE lower(email) = :email"),
+                {"email": admin_email},
+            )
     yield
 
 
@@ -150,6 +177,27 @@ class RequestBodySizeLimitMiddleware:
 
 
 app.add_middleware(RequestBodySizeLimitMiddleware)
+configure_tracing()
+app.add_middleware(RequestTelemetry)
+
+
+class RequestTimeoutMiddleware:
+    def __init__(self, wrapped_app, seconds: float = 30):
+        self.app = wrapped_app
+        self.seconds = seconds
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope.get("path") == "/api/events":
+            await self.app(scope, receive, send)
+            return
+        try:
+            await asyncio.wait_for(self.app(scope, receive, send), timeout=self.seconds)
+        except asyncio.TimeoutError:
+            response = JSONResponse(status_code=504, content={"detail": "Request timed out. Please retry."})
+            await response(scope, receive, send)
+
+
+app.add_middleware(RequestTimeoutMiddleware)
 FRONTEND_ROOT = Path(__file__).resolve().parent.parent / "frontend"
 
 
@@ -189,6 +237,7 @@ class AuthRateLimiter:
 
 
 auth_rate_limiter = AuthRateLimiter()
+api_rate_limiter = AuthRateLimiter(limit=120, window_seconds=60, max_clients=12000)
 
 # Per-process change notifications keep connected browsers in sync without
 # forcing every browser to reload the entire ledger on a tight timer.
@@ -211,6 +260,8 @@ LIVE_MARKET_CACHE_SECONDS = 30
 _market_cache_lock = Lock()
 _market_cache_assets = None
 _market_cache_expires_at = 0.0
+_market_circuit_failures = 0
+_market_circuit_open_until = 0.0
 
 
 class _LiveMarketTableParser(HTMLParser):
@@ -259,14 +310,33 @@ def _market_number(value):
 
 def _fetch_live_market_assets():
     global _market_cache_assets, _market_cache_expires_at
+    global _market_circuit_failures, _market_circuit_open_until
     with _market_cache_lock:
         now = monotonic()
         if _market_cache_assets is not None and now < _market_cache_expires_at:
             return _market_cache_assets
-        response = httpx.get(LIVE_MARKET_SOURCE_URL, timeout=5,
-            headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"})
-        if response.status_code != 200:
-            raise HTTPException(status_code=503, detail="NEPSE market source unavailable")
+        if now < _market_circuit_open_until:
+            raise HTTPException(status_code=503, detail="NEPSE market source is temporarily unavailable")
+        shared = get_market_cache()
+        if shared is not None:
+            _market_cache_assets = shared
+            _market_cache_expires_at = now + min(5, LIVE_MARKET_CACHE_SECONDS)
+            return shared
+        try:
+            response = httpx.get(LIVE_MARKET_SOURCE_URL, timeout=5,
+                headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"})
+            if response.status_code != 200:
+                raise httpx.HTTPStatusError(
+                    "Market source returned an error", request=response.request,
+                    response=response,
+                )
+        except httpx.HTTPError:
+            _market_circuit_failures += 1
+            if _market_circuit_failures >= 3:
+                _market_circuit_open_until = monotonic() + 20
+                _market_circuit_failures = 0
+            raise
+        _market_circuit_failures = 0
 
         parser = _LiveMarketTableParser()
         parser.feed(response.text)
@@ -304,6 +374,7 @@ def _fetch_live_market_assets():
             raise HTTPException(status_code=503, detail="NEPSE market source returned fewer than 50 securities")
         _market_cache_assets = assets[:LIVE_MARKET_LIMIT]
         _market_cache_expires_at = monotonic() + LIVE_MARKET_CACHE_SECONDS
+        set_market_cache(_market_cache_assets, LIVE_MARKET_CACHE_SECONDS)
         return _market_cache_assets
 
 
@@ -377,7 +448,33 @@ def _password_is_compromised(password: str) -> bool:
 
 @app.middleware("http")
 async def apply_security_controls(request: Request, call_next):
-    if request.method == "POST" and request.url.path in {
+    response = None
+    if request.url.path.startswith("/api/") and request.url.path != "/api/health":
+        client_ip = request.client.host if request.client else "unknown"
+        try:
+            shared_retry_after = shared_rate_limit_retry_after(
+                f"api:{client_ip}", api_rate_limiter.limit, api_rate_limiter.window_seconds
+            )
+        except RateLimitStoreUnavailable:
+            response = JSONResponse(
+                status_code=503,
+                content={"detail": "Request protection is temporarily unavailable."},
+                headers={"Retry-After": "1"},
+            )
+        else:
+            retry_after = (
+                api_rate_limiter.retry_after(client_ip)
+                if shared_retry_after is None
+                else shared_retry_after or None
+            )
+            if retry_after is not None:
+                response = JSONResponse(
+                    status_code=429,
+                    content={"detail": "Too many requests. Try again later."},
+                    headers={"Retry-After": str(retry_after)},
+                )
+
+    if response is None and request.method == "POST" and request.url.path in {
         "/api/auth/login", "/api/auth/register",
         "/api/auth/password-reset/request", "/api/auth/password-reset/confirm",
         "/api/contact",
@@ -389,16 +486,31 @@ async def apply_security_controls(request: Request, call_next):
         except Exception:
             email = ""
         rate_key = f"{client_ip}:contact" if request.url.path == "/api/contact" else f"{client_ip}:{email}"
-        retry_after = auth_rate_limiter.retry_after(rate_key)
-        if retry_after is not None:
+        try:
+            shared_retry_after = shared_rate_limit_retry_after(
+                rate_key, auth_rate_limiter.limit, auth_rate_limiter.window_seconds
+            )
+        except RateLimitStoreUnavailable:
             response = JSONResponse(
-                status_code=429,
-                content={"detail": "Too many requests. Try again later."},
-                headers={"Retry-After": str(retry_after)},
+                status_code=503,
+                content={"detail": "Request protection is temporarily unavailable."},
+                headers={"Retry-After": "1"},
             )
         else:
-            response = await call_next(request)
-    else:
+            retry_after = (
+                auth_rate_limiter.retry_after(rate_key)
+                if shared_retry_after is None
+                else shared_retry_after or None
+            )
+            if retry_after is not None:
+                response = JSONResponse(
+                    status_code=429,
+                    content={"detail": "Too many requests. Try again later."},
+                    headers={"Retry-After": str(retry_after)},
+                )
+            else:
+                response = await call_next(request)
+    elif response is None:
         response = await call_next(request)
 
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -457,13 +569,13 @@ def reset_password_page():
 
 
 @app.get("/reset-password.js", include_in_schema=False)
-def reset_password_script():
-    return FileResponse(FRONTEND_ROOT / "reset-password.js", media_type="text/javascript")
+def reset_password_script(request: Request):
+    return deliver_asset(request, FRONTEND_ROOT / "reset-password.js", "text/javascript")
 
 
 @app.get("/styles.css", include_in_schema=False)
-def styles():
-    return FileResponse(FRONTEND_ROOT / "styles.css", media_type="text/css")
+def styles(request: Request):
+    return deliver_asset(request, FRONTEND_ROOT / "styles.css", "text/css")
 
 
 @app.get("/robots.txt", include_in_schema=False)
@@ -493,6 +605,8 @@ def faq_page():
 
 @app.post("/api/contact")
 def submit_contact(payload: ContactInput):
+    if enqueue_contact_email(payload):
+        return {"detail": "Your message has been queued for delivery. Thank you for getting in touch."}
     try:
         _send_contact_email(payload)
     except (OSError, smtplib.SMTPException) as error:
@@ -518,28 +632,39 @@ async def custom_404_handler(request: Request, exc):
 
 
 @app.get("/logo.svg", include_in_schema=False)
-def logo():
-    return FileResponse(FRONTEND_ROOT / "logo.svg", media_type="image/svg+xml")
+def logo(request: Request):
+    return deliver_asset(request, FRONTEND_ROOT / "logo.svg", "image/svg+xml")
 
 
 @app.get("/app.js", include_in_schema=False)
-def frontend_script():
-    return FileResponse(FRONTEND_ROOT / "app.js", media_type="text/javascript")
+def frontend_script(request: Request):
+    return deliver_asset(request, FRONTEND_ROOT / "app.js", "text/javascript")
 
 
 @app.get("/login.js", include_in_schema=False)
-def login_script():
-    return FileResponse(FRONTEND_ROOT / "login.js", media_type="text/javascript")
+def login_script(request: Request):
+    return deliver_asset(request, FRONTEND_ROOT / "login.js", "text/javascript")
 
 
 @app.get("/contact.js", include_in_schema=False)
-def contact_script():
-    return FileResponse(FRONTEND_ROOT / "contact.js", media_type="text/javascript")
+def contact_script(request: Request):
+    return deliver_asset(request, FRONTEND_ROOT / "contact.js", "text/javascript")
 
 
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
+
+
+def require_admin(user: User = Depends(get_current_user)) -> User:
+    if user.role != "admin":
+        raise HTTPException(status_code=403, detail="Administrator access is required")
+    return user
+
+
+@app.get("/api/metrics")
+def metrics(_user: User = Depends(require_admin)):
+    return {"routes": latency_snapshot(), "window": "last 1000 responses per route per process"}
 
 
 @app.get("/api/events")
@@ -687,6 +812,8 @@ def login(payload: LoginInput, db: Session = Depends(get_db)):
     password_ok = verify_password(payload.password, user.password_hash if user else DUMMY_PASSWORD_HASH)
     if user is None or not password_ok:
         raise HTTPException(status_code=401, detail="Email or password is incorrect")
+    if password_needs_rehash(user.password_hash):
+        user.password_hash = hash_password(payload.password)
     token = issue_session(db, user)
     db.commit()
     response = JSONResponse(
@@ -849,12 +976,17 @@ def account_output(db: Session, account: Account) -> AccountOutput:
 
 @app.get("/api/transactions", response_model=list[TransactionOutput])
 def list_transactions(
+    response: Response,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
     start_date: date | None = None,
     end_date: date | None = None,
+    search: str | None = Query(default=None, max_length=120),
+    category_id: int | None = Query(default=None, gt=0),
+    transaction_type: str | None = Query(default=None, pattern="^(income|expense|transfer)$"),
+    status: str | None = Query(default=None, pattern="^(posted|pending)$"),
 ):
     if start_date and end_date and start_date > end_date:
         raise HTTPException(status_code=422, detail="start_date cannot be after end_date")
@@ -863,12 +995,106 @@ def list_transactions(
         query = query.where(Transaction.transaction_date >= start_date)
     if end_date:
         query = query.where(Transaction.transaction_date <= end_date)
+    if category_id:
+        query = query.where(Transaction.category_id == category_id)
+    if transaction_type:
+        query = query.where(Transaction.type == transaction_type)
+    if status:
+        query = query.where(Transaction.status == status)
+    if search:
+        pattern = "%" + search.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        matching_accounts = select(Account.id).where(Account.user_id == user.id, Account.name.ilike(pattern, escape="\\"))
+        query = query.where(or_(
+            Transaction.description.ilike(pattern, escape="\\"),
+            Transaction.account_id.in_(matching_accounts),
+            Transaction.destination_account_id.in_(matching_accounts),
+        ))
+    response.headers["X-Total-Count"] = str(db.scalar(select(func.count()).select_from(query.subquery())) or 0)
     return db.scalars(query.order_by(Transaction.transaction_date.desc(), Transaction.id.desc()).offset(offset).limit(limit)).all()
 
 
+@app.get("/api/ledger-analytics")
+def ledger_analytics(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    # The charts display at most 120 months. Aggregate in the database so
+    # rendering does not require downloading the full transaction history.
+    today = datetime.now(timezone.utc).date()
+    start = date(today.year - 10, today.month, 1)
+    daily = db.execute(select(
+        Transaction.transaction_date, Transaction.type, func.sum(Transaction.amount)
+    ).where(
+        Transaction.user_id == user.id, Transaction.deleted_at.is_(None),
+        Transaction.status == "posted", Transaction.type.in_(["income", "expense"]),
+        Transaction.transaction_date >= start, Transaction.transaction_date <= today,
+    ).group_by(Transaction.transaction_date, Transaction.type)).all()
+    month_start = today.replace(day=1)
+    categories = db.execute(select(
+        Transaction.category_id, func.sum(Transaction.amount)
+    ).where(
+        Transaction.user_id == user.id, Transaction.deleted_at.is_(None),
+        Transaction.status == "posted", Transaction.type == "expense",
+        Transaction.transaction_date >= month_start,
+        Transaction.transaction_date <= today,
+    ).group_by(Transaction.category_id)).all()
+    return {
+        "daily": [{"date": day, "type": kind, "amount": amount} for day, kind, amount in daily],
+        "monthly_categories": [{"category_id": category, "amount": amount} for category, amount in categories],
+    }
+
+
 @app.post("/api/transactions", response_model=TransactionOutput, status_code=201)
-def add_transaction(payload: TransactionInput, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    result = create_transaction(db, user, payload)
+def add_transaction(
+    payload: TransactionInput,
+    request: Request,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    idempotency_key = request.headers.get("Idempotency-Key")
+    record = None
+    if idempotency_key:
+        if len(idempotency_key) > 200 or not idempotency_key.strip():
+            raise HTTPException(status_code=400, detail="Invalid Idempotency-Key")
+        key_hash = hashlib.sha256(idempotency_key.encode()).hexdigest()
+        request_hash = hashlib.sha256(payload.model_dump_json().encode()).hexdigest()
+        record = db.scalar(select(IdempotencyRecord).where(
+            IdempotencyRecord.user_id == user.id, IdempotencyRecord.key_hash == key_hash
+        ))
+        if record:
+            if record.request_hash and record.request_hash != request_hash:
+                raise HTTPException(status_code=409, detail="Idempotency-Key was already used for a different transaction")
+            if record.transaction_id is None:
+                raise HTTPException(status_code=409, detail="A matching transaction request is still processing")
+            existing = db.get(Transaction, record.transaction_id)
+            if existing is not None:
+                return existing
+        else:
+            record = IdempotencyRecord(user_id=user.id, key_hash=key_hash, request_hash=request_hash)
+            db.add(record)
+            try:
+                db.commit()
+            except IntegrityError:
+                db.rollback()
+                record = db.scalar(select(IdempotencyRecord).where(
+                    IdempotencyRecord.user_id == user.id, IdempotencyRecord.key_hash == key_hash
+                ))
+                if record and record.request_hash != request_hash:
+                    raise HTTPException(status_code=409, detail="Idempotency-Key was already used for a different transaction")
+                if record and record.transaction_id:
+                    return db.get(Transaction, record.transaction_id)
+                raise HTTPException(status_code=409, detail="A matching transaction request is still processing")
+    try:
+        result = create_transaction(db, user, payload)
+        if record:
+            record.transaction_id = result.id
+            db.commit()
+    except Exception:
+        db.rollback()
+        if record:
+            try:
+                db.delete(record)
+                db.commit()
+            except Exception:
+                db.rollback()
+        raise
     publish_ledger_change(user.id)
     return result
 

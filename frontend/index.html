@@ -19,6 +19,12 @@
   <meta name="robots" content="noindex, nofollow">
 </head>
 <body>
+  <div class="dashboard-skeleton" id="dashboard-skeleton" role="status" aria-label="Loading dashboard">
+    <div class="skeleton-line"></div>
+    <div class="skeleton-line short"></div>
+    <div class="skeleton-grid"><span></span><span></span><span></span><span></span></div>
+    <div class="skeleton-chart"></div>
+  </div>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
   <!-- Scroll Progress Bar -->
@@ -564,6 +570,29 @@
             </div>
           </div>
           <div class="budgets-view-grid">
+            <div class="card full-width">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Upcoming cash flow</h2>
+                  <p class="card-subtitle">Plan recurring bills and income against liquid account balances for the next 30 days.</p>
+                </div>
+                <span class="badge badge-accent" id="forecast-window-label">Next 30 days</span>
+              </div>
+              <div class="card-body">
+                <div class="forecast-summary" id="forecast-summary" aria-live="polite"></div>
+                <form class="recurring-form" id="recurring-form">
+                  <label>Item<input id="recurring-name" maxlength="80" placeholder="e.g. Internet bill" required></label>
+                  <label>Amount (NPR)<input id="recurring-amount" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+                  <label>Type<select id="recurring-type"><option value="expense">Bill</option><option value="income">Income</option></select></label>
+                  <label>Cadence<select id="recurring-cadence"><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="yearly">Yearly</option></select></label>
+                  <label>Next date<input id="recurring-date" type="date" required></label>
+                  <label>Account<select id="recurring-account" required></select></label>
+                  <button class="btn btn-primary recurring-submit" type="submit"><i data-lucide="plus" aria-hidden="true"></i> Add plan</button>
+                </form>
+                <div class="recurring-list" id="recurring-list"></div>
+                <p class="empty-hint">Plans are saved in this browser. Forecasts include only planned recurring items and liquid balances; they do not create ledger transactions.</p>
+              </div>
+            </div>
             <div class="card full-width">
               <div class="card-header">
                 <div>

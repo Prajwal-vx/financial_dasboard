@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -13,6 +13,7 @@ import backend.main as market_module
 import backend.security as security_module
 from backend.db import Base, get_db
 from backend.main import app, auth_rate_limiter
+from backend.models import User
 
 engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
 TestingSessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
@@ -80,6 +81,59 @@ def test_account_balances_follow_ledger_and_transfer_is_neutral():
     assert balances[first["id"]] == Decimal("11500.00")
     assert balances[second["id"]] == Decimal("1500.00")
     assert sum(balances.values()) == Decimal("13000.00")
+
+
+def test_transaction_search_paginates_and_reports_filtered_count():
+    headers = register("transaction-pages@example.com")
+    account = client.post("/api/accounts", headers=headers, json={
+        "name": "Everyday", "account_type": "bank",
+    }).json()
+    for description in ["Coffee shop", "Bus pass", "Coffee beans"]:
+        result = client.post("/api/transactions", headers=headers, json={
+            "account_id": account["id"], "type": "expense", "amount": "5.00",
+            "currency": "NPR", "description": description, "transaction_date": date.today().isoformat(),
+        })
+        assert result.status_code == 201
+
+    first_page = client.get("/api/transactions?search=coffee&limit=1&offset=0", headers=headers)
+    second_page = client.get("/api/transactions?search=coffee&limit=1&offset=1", headers=headers)
+    assert first_page.status_code == second_page.status_code == 200
+    assert first_page.headers["X-Total-Count"] == "2"
+    assert len(first_page.json()) == len(second_page.json()) == 1
+    assert first_page.json()[0]["id"] != second_page.json()[0]["id"]
+
+
+def test_transaction_idempotency_key_returns_the_original_record():
+    headers = register("idempotency@example.com")
+    account = client.post("/api/accounts", headers=headers, json={
+        "name": "Checking", "account_type": "bank",
+    }).json()
+    payload = {
+        "account_id": account["id"], "type": "expense", "amount": "9.00",
+        "currency": "NPR", "description": "Lunch", "transaction_date": date.today().isoformat(),
+    }
+    key_headers = {**headers, "Idempotency-Key": "lunch-2026-01"}
+    first = client.post("/api/transactions", headers=key_headers, json=payload)
+    repeated = client.post("/api/transactions", headers=key_headers, json=payload)
+    assert first.status_code == repeated.status_code == 201
+    assert first.json()["id"] == repeated.json()["id"]
+    changed = client.post("/api/transactions", headers=key_headers, json={**payload, "description": "Different"})
+    assert changed.status_code == 409
+    assert client.get("/api/transactions", headers=headers).headers["X-Total-Count"] == "1"
+
+
+def test_latency_metrics_require_an_administrator_role():
+    headers = register("metrics-role@example.com")
+    assert client.get("/api/metrics", headers=headers).status_code == 403
+    db = TestingSessionLocal()
+    user = db.scalar(select(User).where(User.email == "metrics-role@example.com"))
+    assert user is not None
+    user.role = "admin"
+    db.commit()
+    db.close()
+    response = client.get("/api/metrics", headers=headers)
+    assert response.status_code == 200
+    assert "routes" in response.json()
 
 
 def test_user_cannot_access_another_users_account():

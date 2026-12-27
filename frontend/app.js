@@ -35,7 +35,10 @@
     timeframeData: Object.fromEntries(['1W', '1M', '6M', '1Y', 'ALL'].map((key) => [key, { labels: [], values: [] }])),
     marketAssets: [],
     transactions: [],
+    recentTransactions: [],
+    transactionCount: 0,
     goals: [],
+    recurrings: [],
     txPagination: { currentPage: 1, pageSize: 8 },
     txFilters: { search: '', category: 'all', type: 'all', status: 'all' },
     marketSearch: '',
@@ -61,6 +64,9 @@
 
   function apiRequest(path, options) {
     const requestOptions = Object.assign({ credentials: 'same-origin' }, options || {});
+    if ((!requestOptions.method || requestOptions.method === 'GET') && typeof AbortSignal.timeout === 'function') {
+      requestOptions.signal = AbortSignal.timeout(15000);
+    }
     const headers = Object.assign({ 'Content-Type': 'application/json' }, requestOptions.headers || {});
     return fetch(path, Object.assign({}, requestOptions, { headers })).then(async (response) => {
       if (!response.ok) {
@@ -76,14 +82,60 @@
     });
   }
 
+  function debounce(callback, delay = 250) {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => callback(...args), delay);
+    };
+  }
+
   async function loadAllTransactions() {
-    const pageSize = 500;
-    const transactions = [];
-    for (let offset = 0; ; offset += pageSize) {
-      const page = await apiRequest(`/api/transactions?limit=${pageSize}&offset=${offset}`);
-      transactions.push(...page);
-      if (page.length < pageSize) return transactions;
+    const pages = [];
+    for (let offset = 0; ; offset += 500) {
+      const page = await apiRequest(`/api/transactions?limit=500&offset=${offset}`);
+      pages.push(...page);
+      if (page.length < 500) return pages;
     }
+  }
+
+  function transactionView(transaction) {
+    const accountNames = new Map(state.accounts.map((account) => [account.id, account.name]));
+    const categoryNames = new Map(state.categories.map((category) => [category.id, category.name]));
+    return {
+      id: String(transaction.id), date: transaction.transaction_date, desc: transaction.description,
+      category: transaction.type === 'transfer' ? 'Transfer' : (categoryNames.get(transaction.category_id) || 'Uncategorized'),
+      account: transaction.type === 'transfer'
+        ? `${accountNames.get(transaction.account_id) || 'Account'} → ${accountNames.get(transaction.destination_account_id) || 'Account'}`
+        : (accountNames.get(transaction.account_id) || 'Account'),
+      amountNPR: Number(transaction.amount),
+      type: transaction.type === 'income' ? 'credit' : transaction.type === 'expense' ? 'debit' : 'transfer',
+      status: transaction.status === 'posted' ? 'Completed' : 'Pending'
+    };
+  }
+
+  let pageRequest = 0;
+  async function loadTransactionPage() {
+    const request = ++pageRequest;
+    const filters = state.txFilters;
+    const params = new URLSearchParams({
+      limit: String(state.txPagination.pageSize),
+      offset: String((state.txPagination.currentPage - 1) * state.txPagination.pageSize)
+    });
+    if (filters.search.trim()) params.set('search', filters.search.trim());
+    if (filters.category !== 'all') {
+      const category = state.categories.find((item) => item.name === filters.category);
+      if (category) params.set('category_id', category.id);
+    }
+    if (filters.type !== 'all') params.set('transaction_type', ({ credit: 'income', debit: 'expense', transfer: 'transfer' })[filters.type]);
+    if (filters.status !== 'all') params.set('status', filters.status === 'Completed' ? 'posted' : 'pending');
+    const response = await fetch(`/api/transactions?${params}`, { credentials: 'same-origin' });
+    if (!response.ok) throw new Error('Could not load transactions');
+    const rows = await response.json();
+    if (request !== pageRequest) return;
+    state.transactionCount = Number(response.headers.get('X-Total-Count') || rows.length);
+    state.transactions = rows.map(transactionView);
+    renderFullTransactionsTable();
   }
 
   function buildNetActivityHistory(transactions) {
@@ -229,35 +281,27 @@
   }
 
   async function loadLiveLedgerData() {
-    const [summary, accounts, categories, transactions] = await Promise.all([
+    const [summary, accounts, categories, recent, analytics] = await Promise.all([
       apiRequest('/api/summary'), apiRequest('/api/accounts'), apiRequest('/api/categories'),
-      loadAllTransactions()
+      apiRequest('/api/transactions?limit=6'), apiRequest('/api/ledger-analytics')
     ]);
     state.accounts = accounts;
     state.categories = categories;
-    const accountNames = new Map(accounts.map((account) => [account.id, account.name]));
-    const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
-    state.transactions = transactions.map((transaction) => ({
-      id: String(transaction.id),
-      date: transaction.transaction_date,
-      desc: transaction.description,
-      category: transaction.type === 'transfer' ? 'Transfer' : (categoryNames.get(transaction.category_id) || 'Uncategorized'),
-      account: transaction.type === 'transfer'
-        ? `${accountNames.get(transaction.account_id) || 'Account'} → ${accountNames.get(transaction.destination_account_id) || 'Account'}`
-        : (accountNames.get(transaction.account_id) || 'Account'),
-      amountNPR: Number(transaction.amount),
-      type: transaction.type === 'income' ? 'credit' : transaction.type === 'expense' ? 'debit' : 'transfer',
-      status: transaction.status === 'posted' ? 'Completed' : 'Pending'
-    }));
-    buildNetActivityHistory(state.transactions);
+    state.recurrings = loadPersistedRecurrings();
+    state.recentTransactions = recent.map(transactionView);
+    await loadTransactionPage();
+    buildNetActivityHistory(analytics.daily.map((row) => ({
+      date: row.date, type: row.type === 'income' ? 'credit' : 'debit',
+      status: 'Completed', amountNPR: Number(row.amount)
+    })));
     state.metrics.netWorthNPR = Number(summary.account_balance);
     state.metrics.monthlyIncomeNPR = Number(summary.monthly_income);
     state.metrics.monthlyExpenseNPR = Number(summary.monthly_expense);
     recalcSavings();
     const spendingByCategory = new Map();
-    const month = summary.month_start.slice(0, 7);
-    state.transactions.filter((tx) => tx.type === 'debit' && tx.status === 'Completed' && tx.date.startsWith(month)).forEach((tx) => {
-      spendingByCategory.set(tx.category, (spendingByCategory.get(tx.category) || 0) + tx.amountNPR);
+    analytics.monthly_categories.forEach((row) => {
+      const category = categories.find((item) => item.id === row.category_id);
+      if (category) spendingByCategory.set(category.name, Number(row.amount));
     });
     const savedBudgets = loadPersistedBudgets();
     state.expenseCategories = state.categories.filter((category) => category.type === 'expense').map((category, index) => ({
@@ -274,6 +318,12 @@
       color: [PALETTE.brass, PALETTE.forest, PALETTE.ink, PALETTE.amber][index % 4],
       pct: positiveTotal ? Number((Number(account.current_balance) / positiveTotal * 100).toFixed(1)) : 0
     }));
+    const categoryFilter = document.getElementById('tx-category-filter');
+    if (categoryFilter) {
+      const selected = state.txFilters.category;
+      categoryFilter.replaceChildren(new Option('All', 'all'), ...categories.map((category) => new Option(category.name, category.name)));
+      categoryFilter.value = [...categoryFilter.options].some((option) => option.value === selected) ? selected : 'all';
+    }
     populateLedgerOptions();
     state.lastSyncedAt = new Date();
     const syncStatus = document.getElementById('sync-status');
@@ -287,6 +337,7 @@
     renderFullTransactionsTable();
     loadPersistedGoals();
     renderGoalsAndBudgets();
+    renderRecurringForecast();
     renderAccounts();
     refreshAllCharts();
   }
@@ -396,6 +447,73 @@
     writeBrowserStorage('localStorage', `finsight_budgets_${userId}`, JSON.stringify(budgets));
   }
 
+  function loadPersistedRecurrings() {
+    const userId = state.user?.id || 'default';
+    try {
+      const raw = readBrowserStorage('localStorage', `finsight_recurrings_${userId}`);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((item) => item && typeof item.name === 'string' && Number.isFinite(Number(item.amount)) && item.date) : [];
+    } catch { return []; }
+  }
+
+  function savePersistedRecurrings() {
+    const userId = state.user?.id || 'default';
+    writeBrowserStorage('localStorage', `finsight_recurrings_${userId}`, JSON.stringify(state.recurrings));
+  }
+
+  function nextOccurrence(item, afterDate) {
+    const next = new Date(`${item.date}T12:00:00`);
+    const limit = new Date(afterDate);
+    while (next < limit) {
+      if (item.cadence === 'weekly') next.setDate(next.getDate() + 7);
+      else if (item.cadence === 'yearly') next.setFullYear(next.getFullYear() + 1);
+      else {
+        const targetDay = next.getDate();
+        next.setMonth(next.getMonth() + 1, 1);
+        const lastDay = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+        next.setDate(Math.min(targetDay, lastDay));
+      }
+    }
+    return next;
+  }
+
+  function renderRecurringForecast() {
+    const form = document.getElementById('recurring-form');
+    const list = document.getElementById('recurring-list');
+    const summary = document.getElementById('forecast-summary');
+    const accountSelect = document.getElementById('recurring-account');
+    if (!form || !list || !summary || !accountSelect) return;
+    const liquid = state.accounts.filter((account) => ['cash', 'bank', 'wallet'].includes(account.account_type));
+    const selected = accountSelect.value;
+    accountSelect.innerHTML = liquid.map((account) => `<option value="${account.id}">${escapeHtml(account.name)} · ${formatCurrency(Number(account.current_balance))}</option>`).join('');
+    if (liquid.some((account) => String(account.id) === selected)) accountSelect.value = selected;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const horizon = new Date(today); horizon.setDate(horizon.getDate() + 30);
+    let projected = liquid.reduce((sum, account) => sum + Number(account.current_balance), 0);
+    let plannedIn = 0; let plannedOut = 0;
+    const occurrences = [];
+    state.recurrings.forEach((item) => {
+      let date = nextOccurrence(item, today);
+      while (date < horizon) {
+        const amount = Number(item.amount);
+        if (item.type === 'income') { projected += amount; plannedIn += amount; }
+        else { projected -= amount; plannedOut += amount; }
+        occurrences.push({ ...item, occurrenceDate: new Date(date) });
+        if (item.cadence === 'weekly') date.setDate(date.getDate() + 7);
+        else if (item.cadence === 'yearly') date.setFullYear(date.getFullYear() + 1);
+        else {
+          const day = date.getDate(); date.setMonth(date.getMonth() + 1, 1);
+          date.setDate(Math.min(day, new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()));
+        }
+      }
+    });
+    summary.innerHTML = `<div class="forecast-stat"><span>Liquid today</span><strong>${formatCurrency(liquid.reduce((sum, account) => sum + Number(account.current_balance), 0))}</strong></div><div class="forecast-stat"><span>Planned in</span><strong class="text-emerald">+${formatCurrency(plannedIn)}</strong></div><div class="forecast-stat"><span>Planned out</span><strong class="text-rose">−${formatCurrency(plannedOut)}</strong></div><div class="forecast-stat forecast-total"><span>Projected in 30 days</span><strong>${formatCurrency(projected)}</strong></div>`;
+    occurrences.sort((a, b) => a.occurrenceDate - b.occurrenceDate);
+    list.innerHTML = occurrences.length ? occurrences.map((item) => `<div class="recurring-row"><span class="recurring-date">${item.occurrenceDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span><span class="recurring-name">${escapeHtml(item.name)} <small>${item.cadence} · ${escapeHtml(state.accounts.find((account) => account.id === Number(item.accountId))?.name || 'Account')}</small></span><strong class="${item.type === 'income' ? 'text-emerald' : 'text-rose'}">${item.type === 'income' ? '+' : '−'}${formatCurrency(Number(item.amount))}</strong><button type="button" class="icon-btn-ghost" data-remove-recurring="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.name)}"><i data-lucide="trash-2" aria-hidden="true"></i></button></div>`).join('') : '<p class="empty-hint">No recurring plans yet. Add a bill or expected income to build your forecast.</p>';
+    form.querySelector('button[type="submit"]').disabled = liquid.length === 0;
+    refreshIcons(list);
+  }
+
   function initialsFromName(name) {
     const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
     if (!parts.length) return '?';
@@ -437,6 +555,7 @@
   }
 
   function showAuth() {
+    document.getElementById('dashboard-skeleton')?.remove();
     const auth = document.getElementById('auth-screen');
     const app = document.getElementById('app-layout');
     state.user = null;
@@ -744,7 +863,7 @@
   function renderRecentTransactions() {
     const tbody = document.getElementById('recent-transactions-tbody');
     if (!tbody) return;
-    const recent = state.transactions.slice(0, 6);
+    const recent = state.recentTransactions;
     tbody.innerHTML = recent.length ? recent.map((tx) => {
       const isCredit = tx.type === 'credit';
       const isTransfer = tx.type === 'transfer';
@@ -766,25 +885,13 @@
     const countDisplay = document.getElementById('tx-count-display');
     if (!tbody) return;
 
-    const list = state.transactions.filter((tx) => {
-      if (state.txFilters.search) {
-        const q = state.txFilters.search.toLowerCase();
-        const match = tx.desc.toLowerCase().includes(q) || tx.account.toLowerCase().includes(q);
-        if (!match) return false;
-      }
-      if (state.txFilters.category !== 'all' && tx.category !== state.txFilters.category) return false;
-      if (state.txFilters.type !== 'all' && tx.type !== state.txFilters.type) return false;
-      if (state.txFilters.status !== 'all' && tx.status !== state.txFilters.status) return false;
-      return true;
-    });
-
-    const total = list.length;
+    const total = state.transactionCount;
     const pageSize = state.txPagination.pageSize;
     const totalPages = Math.max(1, Math.ceil(total / pageSize));
     if (state.txPagination.currentPage > totalPages) state.txPagination.currentPage = totalPages;
     const currentPage = state.txPagination.currentPage;
     const startIdx = (currentPage - 1) * pageSize;
-    const pagedList = list.slice(startIdx, startIdx + pageSize);
+    const pagedList = state.transactions;
 
     if (countDisplay) {
       const endIdx = Math.min(startIdx + pageSize, total);
@@ -793,7 +900,7 @@
         : 'No entries match those filters';
     }
 
-    tbody.innerHTML = pagedList.map((tx) => {
+    tbody.innerHTML = pagedList.length ? pagedList.map((tx) => {
       const isCredit = tx.type === 'credit';
       const isTransfer = tx.type === 'transfer';
       return `
@@ -811,18 +918,20 @@
           </td>
         </tr>
       `;
-    }).join('');
+    }).join('') : '<tr><td colspan="7" class="table-empty">No transactions found. Try changing your filters or add a transaction.</td></tr>';
 
     if (paginationContainer) {
       let btns = '';
-      for (let p = 1; p <= totalPages; p += 1) {
+      const visiblePages = [...new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1])]
+        .filter((page) => page >= 1 && page <= totalPages).sort((a, b) => a - b);
+      for (const p of visiblePages) {
         btns += `<button type="button" class="page-btn ${p === currentPage ? 'active' : ''}" data-page="${p}">${p}</button>`;
       }
       paginationContainer.innerHTML = btns;
       paginationContainer.querySelectorAll('.page-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.txPagination.currentPage = parseInt(btn.dataset.page, 10);
-          renderFullTransactionsTable();
+          loadTransactionPage().catch(() => showToast('Could not load transactions', 'error'));
         });
       });
     }
@@ -1292,7 +1401,10 @@
       }
     };
   }
-  function exportTransactionsToCSV() {
+  async function exportTransactionsToCSV() {
+    let transactions;
+    try { transactions = (await loadAllTransactions()).map(transactionView); }
+    catch (error) { showToast('Could not export transactions', 'error'); return; }
     const headers = ['id', 'date', 'description', 'category', 'account', 'amount_npr', 'type', 'status'];
     const lines = [headers.join(',')];
     // CSV quoting protects delimiters; neutralizing a leading formula marker
@@ -1302,7 +1414,7 @@
       if (/^[\u0000-\u0020]*[=+@-]/.test(text)) text = `'${text}`;
       return `"${text.replace(/"/g, '""')}"`;
     }
-    state.transactions.forEach((t) => {
+    transactions.forEach((t) => {
       const cells = [
         t.id, t.date, t.desc, t.category, t.account, t.amountNPR.toFixed(2), t.type, t.status
       ].map(csvCell);
@@ -1430,11 +1542,14 @@
   async function enterApp() {
     showApp();
     try {
-      await Promise.all([loadLiveLedger(), loadMarketData()]);
+      await loadLiveLedger();
     } catch (error) {
       handleLedgerRefreshFailure(error);
       if (error?.status === 401) return;
+    } finally {
+      document.getElementById('dashboard-skeleton')?.remove();
     }
+    loadMarketData().catch(() => {});
     refreshIcons();
     animateKpiCards();
     renderMiniMarketTable();
@@ -1457,6 +1572,33 @@
     const sidebar = document.getElementById('sidebar');
     const sidebarToggle = document.getElementById('sidebar-toggle');
     document.getElementById('btn-refresh-data')?.addEventListener('click', refreshDataNow);
+    document.getElementById('recurring-form')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const name = document.getElementById('recurring-name').value.trim();
+      const amount = Number(document.getElementById('recurring-amount').value);
+      const date = document.getElementById('recurring-date').value;
+      if (!name || !Number.isFinite(amount) || amount <= 0 || !date) return;
+      state.recurrings.push({
+        id: `r-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, name, amount,
+        type: document.getElementById('recurring-type').value,
+        cadence: document.getElementById('recurring-cadence').value,
+        date, accountId: Number(document.getElementById('recurring-account').value)
+      });
+      savePersistedRecurrings();
+      event.target.reset();
+      const dateInput = document.getElementById('recurring-date');
+      if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
+      renderRecurringForecast();
+      showToast('Recurring plan added', 'success');
+    });
+    document.getElementById('recurring-list')?.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-remove-recurring]');
+      if (!button) return;
+      state.recurrings = state.recurrings.filter((item) => item.id !== button.dataset.removeRecurring);
+      savePersistedRecurrings();
+      renderRecurringForecast();
+      showToast('Recurring plan removed', 'success');
+    });
     ledgerChannel?.addEventListener('message', (event) => {
       if (event.data?.type !== 'ledger-changed' || !state.user) return;
       loadLiveLedger().catch(handleLedgerRefreshFailure);
@@ -1649,6 +1791,24 @@
       if (uiType === 'debit' && category?.type !== 'expense') {
         return setFormError('tx-form-error', 'Choose an expense category for this transaction.');
       }
+      const accountName = state.accounts.find((account) => account.id === accountId)?.name || 'Account';
+      const optimistic = {
+        id: `optimistic-${Date.now()}`,
+        date,
+        desc,
+        category: category?.name || 'Uncategorized',
+        account: accountName,
+        amountNPR: Number(amount),
+        type: uiType === 'credit' ? 'credit' : 'debit',
+        status: status === 'Completed' ? 'Completed' : 'Pending'
+      };
+      state.transactions.unshift(optimistic);
+      state.recentTransactions.unshift(optimistic);
+      state.recentTransactions = state.recentTransactions.slice(0, 6);
+      state.transactionCount += 1;
+      state.txPagination.currentPage = 1;
+      renderFullTransactionsTable();
+      renderRecentTransactions();
       apiRequest('/api/transactions', {
         method: 'POST',
         body: JSON.stringify({
@@ -1669,7 +1829,14 @@
         e.target.reset();
         document.getElementById('tx-date').value = new Date().toISOString().slice(0, 10);
         showToast('Transaction added', 'success');
-      }).catch((error) => setFormError('tx-form-error', error.message));
+      }).catch((error) => {
+        state.transactions = state.transactions.filter((transaction) => transaction.id !== optimistic.id);
+        state.recentTransactions = state.recentTransactions.filter((transaction) => transaction.id !== optimistic.id);
+        state.transactionCount = Math.max(0, state.transactionCount - 1);
+        renderFullTransactionsTable();
+        renderRecentTransactions();
+        setFormError('tx-form-error', error.message);
+      });
     });
 
     document.getElementById('add-account-form')?.addEventListener('submit', (e) => {
@@ -1767,10 +1934,10 @@
       state.txFilters.type = txType?.value || 'all';
       state.txFilters.status = txStatus?.value || 'all';
       state.txPagination.currentPage = 1;
-      renderFullTransactionsTable();
+      loadTransactionPage().catch(() => showToast('Could not load transactions', 'error'));
     }
 
-    txSearch?.addEventListener('input', applyTxFilters);
+    txSearch?.addEventListener('input', debounce(applyTxFilters));
     txCat?.addEventListener('change', applyTxFilters);
     txType?.addEventListener('change', applyTxFilters);
     txStatus?.addEventListener('change', applyTxFilters);
@@ -1829,10 +1996,10 @@
       if (open) globalSearch?.focus();
     });
 
-    document.getElementById('market-search')?.addEventListener('input', (e) => {
+    document.getElementById('market-search')?.addEventListener('input', debounce((e) => {
       state.marketSearch = e.target.value;
       renderFullMarketTable();
-    });
+    }));
 
     document.querySelectorAll('#market-category-filters .filter-pill').forEach((pill) => {
       pill.addEventListener('click', () => {
@@ -1854,6 +2021,8 @@
     if (txDateInput) txDateInput.value = today;
     const goalDate = document.getElementById('goal-target-date');
     if (goalDate && !goalDate.value) goalDate.min = today;
+    const recurringDate = document.getElementById('recurring-date');
+    if (recurringDate && !recurringDate.value) recurringDate.value = today;
   }
 
   function whenChartReady(fn, tries) {

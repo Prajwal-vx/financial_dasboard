@@ -2,6 +2,7 @@
 Security Attack Tests - Attempt to break the application safely
 These tests simulate realistic attack scenarios to identify vulnerabilities
 """
+import hashlib
 from datetime import date, timedelta, timezone
 from datetime import datetime as DateTime
 
@@ -12,8 +13,10 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 import backend.main as market_module
+import backend.security as security_module
 from backend.db import Base, get_db
 from backend.main import app, auth_rate_limiter
+from backend.models import User
 
 engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
 TestingSessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
@@ -130,6 +133,53 @@ def test_password_minimum_length_is_enforced():
         "currency": "NPR",
     })
     assert response.status_code == 422
+
+
+def test_legacy_password_hash_is_upgraded_after_successful_login():
+    register("argon-migration@example.com")
+    salt = bytes(range(16))
+    digest = hashlib.pbkdf2_hmac(
+        "sha256", b"a-secure-test-password", salt, 310_000
+    ).hex()
+    db = TestingSessionLocal()
+    user = db.scalar(select(User).where(User.email == "argon-migration@example.com"))
+    assert user is not None
+    user.password_hash = f"pbkdf2_sha256${salt.hex()}${digest}"
+    db.commit()
+    db.close()
+
+    response = client.post("/api/auth/login", json={
+        "email": "argon-migration@example.com",
+        "password": "a-secure-test-password",
+    })
+    assert response.status_code == 200
+    db = TestingSessionLocal()
+    user = db.scalar(select(User).where(User.email == "argon-migration@example.com"))
+    assert user is not None
+    assert user.password_hash.startswith("$argon2id$")
+    assert security_module.verify_password("a-secure-test-password", user.password_hash)
+    db.close()
+
+
+def test_configured_redis_rate_limit_fails_closed_when_unavailable(monkeypatch):
+    def unavailable(*_args):
+        raise market_module.RateLimitStoreUnavailable
+
+    monkeypatch.setattr(market_module, "shared_rate_limit_retry_after", unavailable)
+    response = client.post("/api/auth/login", json={
+        "email": "limited@example.com",
+        "password": "not-the-password",
+    })
+    assert response.status_code == 503
+    assert response.headers["Retry-After"] == "1"
+
+
+def test_frontend_assets_negotiate_brotli_compression():
+    response = client.get("/styles.css", headers={"Accept-Encoding": "br"})
+    assert response.status_code == 200
+    assert response.headers["Content-Encoding"] == "br"
+    assert response.headers["Vary"] == "Accept-Encoding"
+    assert response.text.startswith("/* Self Finance")
 
 
 # ============================================================================
